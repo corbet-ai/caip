@@ -7,6 +7,7 @@
 
 pub mod kinds;
 pub mod profile;
+pub mod report;
 
 pub use kinds::{
     ALLOWED_MODALITIES, ALLOWED_ORIGINS, ALLOWED_SHAPES, KindEntry, filter_kinds_by_shape,
@@ -15,4 +16,8 @@ pub use kinds::{
 pub use profile::{
     KindProfile, ProfileCandidate, ProfileOrder, Profiles, TierProfile, TierSettings, account_rank,
     load_kind_profiles, load_order, load_profiles, validate_profiles,
+};
+pub use report::{
+    ProvenRef, ProvenRow, RunRecord, Verdict, VerdictRecord, is_proven, proven_candidates,
+    render_table, summarise,
 };

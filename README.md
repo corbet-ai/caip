@@ -19,6 +19,24 @@ belong to the consumer.
 
 The data was moved from the `cai` root repository.
 
+## Proven-settings reporting
+
+`caip::report` provides pure, deterministic reporting over run records
+(`RunRecord`, mirrored from `cai-u`) joined by `order_id` with verdict records
+(`VerdictRecord`, mirrored from `cai-e`, using `LAND` / `FIX` verdicts; when an
+order has multiple verdicts, the last one wins, and orders with no verdict
+count in `attempts` only).
+
+- `summarise` groups runs by `(kind, tier, account, model)` and computes
+  `cost_known` and `cost_per_landed`. Unknown costs (`None`) are counted in
+  `cost_unknown_count` and are never invented or silently replaced.
+- `is_proven` marks a row proven when `landed >= 1`.
+- `proven_candidates` looks up declared profile candidates that have a proven
+  row, returning sorted, deduplicated entries. `caip` does not rank, score, or
+  pick models or accounts.
+- `render_table` formats a deterministic text table; machine output uses the
+  derived `serde::Serialize` implementations.
+
 ## Gate
 
 From the crate root:
