@@ -25,3 +25,13 @@ runs_on = "linux"
 checks = ["fmt", "clippy", "test"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
+
+# The release of caip is cut by cidr's release flow (.ci/release.toml; forge release only, no registry):
+# the package file of the library, built only when a release is dispatched.
+[checks.release-build]
+kind = "commands"
+commands = [["bash", ".ci/release-build.sh"]]
+# never cached: a cached check sees only its declared environment, and the release run hands over CIDR_RELEASE_*
+cache = false
+
+[publish]

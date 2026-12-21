@@ -1,0 +1,9 @@
+schema = 1
+
+[[program]]
+name = "caip"
+kind = "library"
+version = "Cargo.toml"
+build = ["ccid", "check", "--repo", ".", "--check", "release-build"]
+channels = []
+packages = [{ registry = "forge", file = "caip-{version}.crate" }]
