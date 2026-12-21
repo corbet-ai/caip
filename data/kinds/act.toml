@@ -1,0 +1,93 @@
+kind = "act"
+description = "Short mechanical actions with a checkable outcome (write a computed value to a file, run one command). Lowest tier first."
+default_tier = "fast"
+
+[[tiers]]
+id = "fast"
+label = "Fast mechanical action"
+status = "unmeasured"
+
+[tiers.settings]
+tools = true
+timeout_secs = 900
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-free"
+model = "auto"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-free"
+model = "nemotron-3-super-120b"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-free"
+model = "north-mini-code"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-local"
+model = "local-default"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-metered"
+model = "deepseek-v4.1-flash"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "google-gateway"
+model = "gemini-4-hydrogen"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "gemini-4-hydrogen-low"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude"
+model = "haiku"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude-second"
+model = "haiku"
+status = "unmeasured"
+
+[[tiers]]
+id = "standard"
+label = "Standard action"
+status = "unmeasured"
+
+[tiers.settings]
+tools = true
+timeout_secs = 1800
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-free"
+model = "auto"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-metered"
+model = "muse-ember-1.1"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "google-gateway"
+model = "gemini-4-neon"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "gemini-4-neon-medium"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude"
+model = "sonnet"
+status = "unmeasured"

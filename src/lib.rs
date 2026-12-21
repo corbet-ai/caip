@@ -1,0 +1,13 @@
+//! `caip`: profiles for `cai` — the model-work kind vocabulary, per-kind tier
+//! ladders with proven settings, and the declared account order.
+//!
+//! Data lives under `data/` (`order.toml`, `kinds.toml`, `kinds/<kind>.toml`).
+//! This crate validates only what is self-contained; cross-checks against
+//! vendors and accounts belong to the consumer.
+
+pub mod kinds;
+
+pub use kinds::{
+    ALLOWED_MODALITIES, ALLOWED_ORIGINS, ALLOWED_SHAPES, KindEntry, filter_kinds_by_shape,
+    load_kinds_vocab, validate_kinds_vocab,
+};

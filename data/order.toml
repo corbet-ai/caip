@@ -1,0 +1,16 @@
+# Example account order: free and local first, then pay per use, then subscriptions.
+#
+# Matching walks each tier strictly in this declared order (no ranking logic here).
+
+status = "declared, unmeasured"
+
+account_order = [
+    "example-free",
+    "example-local",
+    "example-metered",
+    "google-gateway",
+    "example-google",
+    "example-openai",
+    "example-claude",
+    "example-claude-second",
+]

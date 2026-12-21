@@ -1,0 +1,97 @@
+kind = "code-review"
+description = "Strict correctness, security, and regression review."
+default_tier = "standard"
+
+[[tiers]]
+id = "standard"
+label = "Standard review"
+status = "unmeasured"
+
+[tiers.settings]
+tools = true
+timeout_secs = 1800
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-free"
+model = "auto"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-metered"
+model = "deepseek-v4.1-flash"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "google-gateway"
+model = "gemini-4-neon"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "gemini-4-neon-high"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "gemini-4-carbon-high"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "gemini-helium-high"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "gemini-4-hydrogen-high"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "claude-sonnet-5-5-medium"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "claude-sonnet-5-5-high"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude"
+model = "sonnet"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude-second"
+model = "sonnet"
+status = "unmeasured"
+
+[[tiers]]
+id = "deep"
+label = "Deep review (independent maker / lead)"
+status = "unmeasured"
+
+[tiers.settings]
+tools = true
+timeout_secs = 1800
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "gemini-4-neon-high"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-google"
+model = "claude-opus-5-5-high"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-openai"
+model = "gpt-6.3-astra"
+status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude"
+model = "opus"
+status = "unmeasured"

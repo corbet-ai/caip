@@ -1,0 +1,470 @@
+# Vocabulary of kinds of model work (part of letter p, profiles).
+# Upstream base: https://huggingface.co/api/tasks (origin = "huggingface").
+# Extensions for agent workloads: origin = "ours" (each with a one-line why).
+# Shapes: generate | understand | embed | predict | act.
+
+[[kind]]
+id = "any-to-any"
+label = "Any-to-Any"
+shape = "generate"
+modalities_in = ["text", "image", "audio", "video"]
+modalities_out = ["text", "image", "audio", "video"]
+origin = "huggingface"
+
+[[kind]]
+id = "audio-classification"
+label = "Audio Classification"
+shape = "understand"
+modalities_in = ["audio"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "audio-text-to-text"
+label = "Audio-Text-to-Text"
+shape = "generate"
+modalities_in = ["audio", "text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "audio-to-audio"
+label = "Audio-to-Audio"
+shape = "generate"
+modalities_in = ["audio"]
+modalities_out = ["audio"]
+origin = "huggingface"
+
+[[kind]]
+id = "automatic-speech-recognition"
+label = "Automatic Speech Recognition"
+shape = "understand"
+modalities_in = ["audio"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "depth-estimation"
+label = "Depth Estimation"
+shape = "understand"
+modalities_in = ["image"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "document-question-answering"
+label = "Document Question Answering"
+shape = "understand"
+modalities_in = ["image", "text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "feature-extraction"
+label = "Feature Extraction"
+shape = "embed"
+modalities_in = ["text"]
+modalities_out = ["vector"]
+origin = "huggingface"
+
+[[kind]]
+id = "fill-mask"
+label = "Fill-Mask"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-classification"
+label = "Image Classification"
+shape = "understand"
+modalities_in = ["image"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-feature-extraction"
+label = "Image Feature Extraction"
+shape = "embed"
+modalities_in = ["image"]
+modalities_out = ["vector"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-segmentation"
+label = "Image Segmentation"
+shape = "understand"
+modalities_in = ["image"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-text-to-image"
+label = "Image-Text-to-Image"
+shape = "generate"
+modalities_in = ["image", "text"]
+modalities_out = ["image"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-text-to-text"
+label = "Image-Text-to-Text"
+shape = "generate"
+modalities_in = ["image", "text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-text-to-video"
+label = "Image-Text-to-Video"
+shape = "generate"
+modalities_in = ["image", "text"]
+modalities_out = ["video"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-to-3d"
+label = "Image-to-3D"
+shape = "generate"
+modalities_in = ["image"]
+modalities_out = ["3d"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-to-image"
+label = "Image-to-Image"
+shape = "generate"
+modalities_in = ["image"]
+modalities_out = ["image"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-to-text"
+label = "Image-to-Text"
+shape = "generate"
+modalities_in = ["image"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "image-to-video"
+label = "Image-to-Video"
+shape = "generate"
+modalities_in = ["image"]
+modalities_out = ["video"]
+origin = "huggingface"
+
+[[kind]]
+id = "keypoint-detection"
+label = "Keypoint Detection"
+shape = "understand"
+modalities_in = ["image"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "mask-generation"
+label = "Mask Generation"
+shape = "understand"
+modalities_in = ["image"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "object-detection"
+label = "Object Detection"
+shape = "understand"
+modalities_in = ["image"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "question-answering"
+label = "Question Answering"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "reinforcement-learning"
+label = "Reinforcement Learning"
+shape = "act"
+modalities_in = ["structured"]
+modalities_out = ["action"]
+origin = "huggingface"
+
+[[kind]]
+id = "sentence-similarity"
+label = "Sentence Similarity"
+shape = "embed"
+modalities_in = ["text"]
+modalities_out = ["vector"]
+origin = "huggingface"
+
+[[kind]]
+id = "summarization"
+label = "Summarization"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "table-question-answering"
+label = "Table Question Answering"
+shape = "understand"
+modalities_in = ["tabular", "text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "tabular-classification"
+label = "Tabular Classification"
+shape = "predict"
+modalities_in = ["tabular"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "tabular-regression"
+label = "Tabular Regression"
+shape = "predict"
+modalities_in = ["tabular"]
+modalities_out = ["number"]
+origin = "huggingface"
+
+[[kind]]
+id = "text-classification"
+label = "Text Classification"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "text-generation"
+label = "Text Generation"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "text-ranking"
+label = "Text Ranking"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "text-to-3d"
+label = "Text-to-3D"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["3d"]
+origin = "huggingface"
+
+[[kind]]
+id = "text-to-image"
+label = "Text-to-Image"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["image"]
+origin = "huggingface"
+
+[[kind]]
+id = "text-to-speech"
+label = "Text-to-Speech"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["audio"]
+origin = "huggingface"
+
+[[kind]]
+id = "text-to-video"
+label = "Text-to-Video"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["video"]
+origin = "huggingface"
+
+[[kind]]
+id = "token-classification"
+label = "Token Classification"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "translation"
+label = "Translation"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "unconditional-image-generation"
+label = "Unconditional Image Generation"
+shape = "generate"
+modalities_in = []
+modalities_out = ["image"]
+origin = "huggingface"
+
+[[kind]]
+id = "video-classification"
+label = "Video Classification"
+shape = "understand"
+modalities_in = ["video"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "video-text-to-text"
+label = "Video-Text-to-Text"
+shape = "generate"
+modalities_in = ["video", "text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "video-to-video"
+label = "Video-to-Video"
+shape = "generate"
+modalities_in = ["video"]
+modalities_out = ["video"]
+origin = "huggingface"
+
+[[kind]]
+id = "visual-document-retrieval"
+label = "Visual Document Retrieval"
+shape = "understand"
+modalities_in = ["image", "text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "visual-question-answering"
+label = "Visual Question Answering"
+shape = "understand"
+modalities_in = ["image", "text"]
+modalities_out = ["text"]
+origin = "huggingface"
+
+[[kind]]
+id = "zero-shot-classification"
+label = "Zero-Shot Classification"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "zero-shot-image-classification"
+label = "Zero-Shot Image Classification"
+shape = "understand"
+modalities_in = ["image", "text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "zero-shot-object-detection"
+label = "Zero-Shot Object Detection"
+shape = "understand"
+modalities_in = ["image", "text"]
+modalities_out = ["structured"]
+origin = "huggingface"
+
+[[kind]]
+id = "agentic-coding"
+label = "Agentic Coding"
+shape = "act"
+modalities_in = ["text"]
+modalities_out = ["text", "action"]
+origin = "ours"
+why = "Iterative multi-file code editing, shell testing, and debugging with tools is not captured by single-turn text generation."
+
+[[kind]]
+id = "act"
+label = "Act"
+shape = "act"
+modalities_in = ["text"]
+modalities_out = ["text", "action"]
+origin = "ours"
+why = "A short mechanical action with a checkable outcome (write a value to a file, run one command) needs the lowest tiers first, not full agentic coding."
+
+[[kind]]
+id = "code-review"
+label = "Code Review"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "ours"
+why = "Auditing diffs for bugs, regressions, and design flaws requires structured critique beyond generic classification or QA."
+
+[[kind]]
+id = "planning"
+label = "Planning"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "ours"
+why = "Decomposing a goal into ordered steps, dependencies, and verification checks is a distinct reasoning workload from prose generation."
+
+[[kind]]
+id = "closed-set-decision"
+label = "Closed-Set Decision"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "ours"
+why = "Routing, gating, and choosing one option from a fixed policy set requires calibrated constrained choices rather than open text."
+
+[[kind]]
+id = "research"
+label = "Research"
+shape = "act"
+modalities_in = ["text"]
+modalities_out = ["text", "action"]
+origin = "ours"
+why = "Multi-step web or corpus investigation using search and read tools to synthesize cited findings is absent from Hugging Face tasks."
+
+[[kind]]
+id = "structured-extraction"
+label = "Structured Extraction"
+shape = "understand"
+modalities_in = ["text", "image"]
+modalities_out = ["structured"]
+origin = "ours"
+why = "Extracting schema-valid nested records from unstructured text or documents is a core agent primitive missing from Hugging Face tasks."
+
+[[kind]]
+id = "tool-use"
+label = "Tool Use"
+shape = "act"
+modalities_in = ["text"]
+modalities_out = ["action"]
+origin = "ours"
+why = "Selecting functions and emitting schema-valid tool arguments over an API catalog has no dedicated Hugging Face task."
+
+[[kind]]
+id = "computer-use"
+label = "Computer Use"
+shape = "act"
+modalities_in = ["image", "text"]
+modalities_out = ["action"]
+origin = "ours"
+why = "Operating graphical user interfaces and browsers from screenshots via pointer and keyboard actions is not covered by static vision tasks."
+
+[[kind]]
+id = "verification"
+label = "Verification"
+shape = "understand"
+modalities_in = ["text"]
+modalities_out = ["structured"]
+origin = "ours"
+why = "Checking claims, artifacts, or outputs against explicit acceptance criteria to emit evidence-backed pass/fail verdicts is not a Hugging Face task."
