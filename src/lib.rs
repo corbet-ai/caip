@@ -18,6 +18,5 @@ pub use profile::{
     load_kind_profiles, load_order, load_profiles, validate_profiles,
 };
 pub use report::{
-    ProvenRef, ProvenRow, RunRecord, Verdict, VerdictRecord, is_proven, proven_candidates,
-    render_table, summarise,
+    ProvenRef, Summary, SummaryRow, is_proven, proven_candidates, render_table, summarise,
 };

@@ -21,21 +21,22 @@ The data was moved from the `cai` root repository.
 
 ## Proven-settings reporting
 
-`caip::report` provides pure, deterministic reporting over run records
-(`RunRecord`, mirrored from `cai-u`) joined by `order_id` with verdict records
-(`VerdictRecord`, mirrored from `cai-e`, using `LAND` / `FIX` verdicts; when an
-order has multiple verdicts, the last one wins, and orders with no verdict
-count in `attempts` only).
+`caip::report` is a lookup over
+[`caiu`](https://git.corbet.ch/corbet-ai/caiu)'s summary of the run journal and
+the events [`caie`](https://git.corbet.ch/corbet-ai/caie) records. The join and
+the cost rules are `caiu`'s: a `LAND` verdict is a reviewer's word and only a
+reported landing proves one, a piece counts once however many attempts it took,
+and a cost nobody reported is unknown, never zero.
 
-- `summarise` groups runs by `(kind, tier, account, model)` and computes
-  `cost_known` and `cost_per_landed`. Unknown costs (`None`) are counted in
-  `cost_unknown_count` and are never invented or silently replaced.
-- `is_proven` marks a row proven when `landed >= 1`.
+- `summarise` reads the journals and returns `caiu`'s rows per
+  `(kind, tier, offer)`, with what no row could take.
+- `is_proven` marks a row proven when a piece the factory reported landed was
+  landed by one of its attempts.
 - `proven_candidates` looks up declared profile candidates that have a proven
   row, returning sorted, deduplicated entries. `caip` does not rank, score, or
   pick models or accounts.
-- `render_table` formats a deterministic text table; machine output uses the
-  derived `serde::Serialize` implementations.
+- `render_table` formats a text table; machine output uses the derived
+  `serde::Serialize` implementations.
 
 ## Gate
 

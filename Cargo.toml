@@ -8,9 +8,11 @@ publish = false
 
 [dependencies]
 anyhow = "1.0.105"
+caiu = { version = "0.1.0", git = "https://git.corbet.ch/corbet-ai/caiu.git", rev = "ee887af7c6fd352aad4b8af885a24457f4edc201" }
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1.2.3"
 
 [dev-dependencies]
+caie = { version = "0.1.0", git = "https://git.corbet.ch/corbet-ai/caie.git", rev = "117c140a536d19fee735878b6f028b58886c046d", default-features = false }
 serde_json = "1.0.157"
 tempfile = "3.27.0"
