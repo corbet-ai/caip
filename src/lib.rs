@@ -6,8 +6,13 @@
 //! vendors and accounts belong to the consumer.
 
 pub mod kinds;
+pub mod profile;
 
 pub use kinds::{
     ALLOWED_MODALITIES, ALLOWED_ORIGINS, ALLOWED_SHAPES, KindEntry, filter_kinds_by_shape,
     load_kinds_vocab, validate_kinds_vocab,
+};
+pub use profile::{
+    KindProfile, ProfileCandidate, ProfileOrder, Profiles, TierProfile, TierSettings, account_rank,
+    load_kind_profiles, load_order, load_profiles, validate_profiles,
 };

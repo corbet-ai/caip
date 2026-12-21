@@ -1,0 +1,109 @@
+use std::collections::HashSet;
+use std::path::Path;
+
+use caip::{account_rank, load_profiles};
+
+#[test]
+fn repo_profiles_load_and_validate() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let profiles = load_profiles(&root.join("data")).expect("data/ profiles must load");
+
+    assert_eq!(profiles.kinds.len(), 5);
+
+    let vocab_ids: HashSet<&str> = profiles.kinds_vocab.iter().map(|k| k.id.as_str()).collect();
+    for kind_id in profiles.kinds.keys() {
+        assert!(
+            vocab_ids.contains(kind_id.as_str()),
+            "profile kind {kind_id:?} not in kinds.toml vocabulary"
+        );
+    }
+    for expected in [
+        "act",
+        "agentic-coding",
+        "closed-set-decision",
+        "code-review",
+        "planning",
+    ] {
+        assert!(
+            profiles.kinds.contains_key(expected),
+            "missing profile {expected}"
+        );
+    }
+
+    let first = &profiles.order.account_order[0];
+    assert_eq!(account_rank(&profiles.order, first), Some(0));
+    assert_eq!(account_rank(&profiles.order, "acc-absent"), None);
+}
+
+const VOCAB_ONE: &str = r#"
+[[kind]]
+id = "kind-x"
+label = "Kind X"
+shape = "act"
+modalities_in = ["text"]
+modalities_out = ["text"]
+origin = "ours"
+why = "Invented fixture vocabulary entry."
+"#;
+
+fn write_profile(dir: &Path, name: &str, body: &str) {
+    std::fs::write(dir.join("kinds").join(name), body).unwrap();
+}
+
+fn fixture_dir() -> (tempfile::TempDir, std::path::PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().to_path_buf();
+    std::fs::create_dir_all(root.join("kinds")).unwrap();
+    std::fs::write(root.join("order.toml"), "account_order = [\"acc\"]\n").unwrap();
+    std::fs::write(root.join("kinds.toml"), VOCAB_ONE).unwrap();
+    (dir, root)
+}
+
+fn kind_toml(kind: &str, default_tier: &str, tiers: &str) -> String {
+    format!("kind = \"{kind}\"\ndefault_tier = \"{default_tier}\"\n{tiers}")
+}
+
+const TIER_FAST: &str = r#"
+[[tiers]]
+id = "fast"
+[tiers.settings]
+[[tiers.candidates]]
+account = "acc"
+model = "m1"
+"#;
+
+#[test]
+fn rejects_profile_kind_missing_from_vocab() {
+    let (_dir, root) = fixture_dir();
+    write_profile(&root, "rote.toml", &kind_toml("rote", "fast", TIER_FAST));
+
+    let err = load_profiles(&root).unwrap_err();
+    assert!(
+        err.to_string().contains("not declared in p/kinds.toml"),
+        "{err}"
+    );
+}
+
+#[test]
+fn rejects_duplicate_tier_id() {
+    let (_dir, root) = fixture_dir();
+    let tiers = format!("{TIER_FAST}\n{TIER_FAST}");
+    write_profile(&root, "kind-x.toml", &kind_toml("kind-x", "fast", &tiers));
+
+    let err = load_profiles(&root).unwrap_err();
+    assert!(err.to_string().contains("duplicate tier"), "{err}");
+}
+
+#[test]
+fn rejects_missing_default_tier() {
+    let (_dir, root) = fixture_dir();
+    write_profile(
+        &root,
+        "kind-x.toml",
+        &kind_toml("kind-x", "absent-tier", TIER_FAST),
+    );
+
+    let err = load_profiles(&root).unwrap_err();
+    assert!(err.to_string().contains("default_tier"), "{err}");
+    assert!(err.to_string().contains("not found in tiers"), "{err}");
+}

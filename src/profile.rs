@@ -1,0 +1,178 @@
+//! Per-kind tier ladders, proven settings, and the declared account order.
+//!
+//! This module validates only what is self-contained (kind vocabulary
+//! membership, non-empty tiers, unique tier ids, and `default_tier`
+//! membership). Cross-checks against vendors and accounts belong to the
+//! consumer in `cai-m`.
+
+use std::collections::{BTreeMap, HashSet};
+use std::path::Path;
+
+use anyhow::{Context, Result, bail};
+use serde::{Deserialize, Serialize};
+
+use crate::kinds::{KindEntry, load_kinds_vocab};
+
+fn default_unmeasured() -> String {
+    "unmeasured".into()
+}
+
+fn default_declared_unmeasured() -> String {
+    "declared, unmeasured".into()
+}
+
+/// Global declared account order (`p/order.toml`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileOrder {
+    #[serde(default = "default_declared_unmeasured")]
+    pub status: String,
+    pub account_order: Vec<String>,
+}
+
+/// Proven/declared settings for one `(kind, tier)`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TierSettings {
+    #[serde(default)]
+    pub tools: Option<bool>,
+    #[serde(default)]
+    pub min_context_tokens: Option<u64>,
+    #[serde(default)]
+    pub effort: Option<String>,
+    #[serde(default)]
+    pub timeout_secs: Option<u64>,
+    #[serde(default = "default_unmeasured")]
+    pub status: String,
+}
+
+/// One candidate entry within a tier's declared order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileCandidate {
+    pub account: String,
+    pub model: String,
+    #[serde(default)]
+    pub access: Option<String>,
+    #[serde(default = "default_unmeasured")]
+    pub status: String,
+}
+
+/// One tier on a kind's ladder.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TierProfile {
+    pub id: String,
+    #[serde(default)]
+    pub label: String,
+    #[serde(default = "default_unmeasured")]
+    pub status: String,
+    pub settings: TierSettings,
+    #[serde(default)]
+    pub candidates: Vec<ProfileCandidate>,
+}
+
+/// Kind profile (`p/kinds/<kind>.toml`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KindProfile {
+    pub kind: String,
+    #[serde(default)]
+    pub description: String,
+    pub default_tier: String,
+    #[serde(default)]
+    pub tiers: Vec<TierProfile>,
+}
+
+/// Loaded profiles: declared account order, per-kind tier ladders, and the
+/// kind vocabulary (empty when `kinds.toml` is absent).
+#[derive(Debug)]
+pub struct Profiles {
+    pub order: ProfileOrder,
+    pub kinds: BTreeMap<String, KindProfile>,
+    pub kinds_vocab: Vec<KindEntry>,
+}
+
+/// Load `p/order.toml` from `path`.
+pub fn load_order(path: &Path) -> Result<ProfileOrder> {
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    let order: ProfileOrder =
+        toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+    Ok(order)
+}
+
+/// Load every `.toml` kind profile from `dir`, keyed by `kind`.
+pub fn load_kind_profiles(dir: &Path) -> Result<BTreeMap<String, KindProfile>> {
+    let mut out = BTreeMap::new();
+    for entry in std::fs::read_dir(dir).with_context(|| format!("cannot read {}", dir.display()))? {
+        let path = entry?.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("toml") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path)?;
+        let kp: KindProfile =
+            toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+        out.insert(kp.kind.clone(), kp);
+    }
+    Ok(out)
+}
+
+/// Load `order.toml`, `kinds/`, and `kinds.toml` from `dir` (the vocabulary
+/// is optional: absent `kinds.toml` means an empty `kinds_vocab`), then run
+/// the self-contained profile validation.
+pub fn load_profiles(dir: &Path) -> Result<Profiles> {
+    let order = load_order(&dir.join("order.toml"))?;
+    let kinds = load_kind_profiles(&dir.join("kinds"))?;
+    let kinds_vocab_path = dir.join("kinds.toml");
+    let kinds_vocab = if kinds_vocab_path.exists() {
+        load_kinds_vocab(&kinds_vocab_path)?
+    } else {
+        Vec::new()
+    };
+    let profiles = Profiles {
+        order,
+        kinds,
+        kinds_vocab,
+    };
+    validate_profiles(&profiles)?;
+    Ok(profiles)
+}
+
+/// Validate only the self-contained profile rules: every profile `kind` is
+/// declared in the vocabulary (when non-empty), no kind has empty `tiers`,
+/// tier ids are unique within a kind, and `default_tier` names a tier.
+pub fn validate_profiles(p: &Profiles) -> Result<()> {
+    let vocab_ids: HashSet<&str> = p.kinds_vocab.iter().map(|k| k.id.as_str()).collect();
+    for kp in p.kinds.values() {
+        if !vocab_ids.is_empty() && !vocab_ids.contains(kp.kind.as_str()) {
+            bail!(
+                "p/kinds/{}.toml: kind {:?} is not declared in p/kinds.toml",
+                kp.kind,
+                kp.kind
+            );
+        }
+        if kp.tiers.is_empty() {
+            bail!("p/kinds/{}.toml: no tiers declared", kp.kind);
+        }
+        let mut tier_ids = HashSet::new();
+        for tier in &kp.tiers {
+            if !tier_ids.insert(tier.id.as_str()) {
+                bail!("p/kinds/{}.toml: duplicate tier {:?}", kp.kind, tier.id);
+            }
+        }
+        if !tier_ids.contains(kp.default_tier.as_str()) {
+            bail!(
+                "p/kinds/{}.toml: default_tier {:?} not found in tiers",
+                kp.kind,
+                kp.default_tier
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Position of `account` in the declared `account_order`, if present.
+pub fn account_rank(order: &ProfileOrder, account: &str) -> Option<usize> {
+    order.account_order.iter().position(|acc| acc == account)
+}
