@@ -78,3 +78,15 @@ fn an_account_order_without_names_is_refused() {
         );
     }
 }
+
+#[test]
+fn a_model_list_may_say_when_and_where_it_was_read() {
+    let dir = copy_of_data();
+    let act = dir.path().join("kinds/act.toml");
+    let body = std::fs::read_to_string(&act).expect("read");
+    for (day, ok) in [("2026-12-22", true), ("22.12.2026", false)] {
+        let head = format!("as_of = \"{day}\"\nsource = \"https://example.invalid/models\"\n");
+        std::fs::write(&act, head + &body).expect("write");
+        assert_eq!(caip(&["check"], dir.path()).status.success(), ok, "{day}");
+    }
+}

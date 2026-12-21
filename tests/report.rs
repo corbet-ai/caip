@@ -81,6 +81,8 @@ fn make_profiles(entries: &[TierSpec<'_>]) -> Profiles {
                 description: String::new(),
                 default_tier: (*tier).to_string(),
                 tiers: Vec::new(),
+                as_of: None,
+                source: None,
             });
         kp.tiers.push(TierProfile {
             id: (*tier).to_string(),

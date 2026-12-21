@@ -82,6 +82,12 @@ pub struct KindProfile {
     pub default_tier: String,
     #[serde(default)]
     pub tiers: Vec<TierProfile>,
+    /// Day the model list here was read, `YYYY-MM-DD`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
+    /// Where it was read: an address or a command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 /// Loaded profiles: declared account order, per-kind tier ladders, and the
@@ -148,6 +154,14 @@ pub fn load_profiles(dir: &Path) -> Result<Profiles> {
     Ok(profiles)
 }
 
+/// Whether `text` is a calendar day written `YYYY-MM-DD`.
+fn is_day(text: &str) -> bool {
+    text.len() == 10
+        && text
+            .parse::<toml::value::Datetime>()
+            .is_ok_and(|d| d.date.is_some() && d.time.is_none())
+}
+
 /// Validate only the self-contained profile rules: the account order names
 /// accounts, every profile `kind` is
 /// declared in the vocabulary (when non-empty), no kind has empty `tiers`,
@@ -161,6 +175,9 @@ pub fn validate_profiles(p: &Profiles) -> Result<()> {
     }
     let vocab_ids: HashSet<&str> = p.kinds_vocab.iter().map(|k| k.id.as_str()).collect();
     for kp in p.kinds.values() {
+        if kp.as_of.as_deref().is_some_and(|day| !is_day(day)) {
+            bail!("p/kinds/{}.toml: as_of is not a day, YYYY-MM-DD", kp.kind);
+        }
         if !vocab_ids.is_empty() && !vocab_ids.contains(kp.kind.as_str()) {
             bail!(
                 "p/kinds/{}.toml: kind {:?} is not declared in p/kinds.toml",

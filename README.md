@@ -12,6 +12,9 @@ data/kinds.toml        the kind vocabulary (one [[kind]] table per kind)
 data/kinds/<kind>.toml  per-kind tier ladder and candidate settings
 ```
 
+A kind profile may date its model list with `as_of = "YYYY-MM-DD"` and `source`
+(an address or a command). Nothing is dated that was not read there.
+
 Settings stay declared data: no private values, no deployment details. The
 crate validates only what is self-contained (vocabulary shape, origin,
 modality whitelists and unique ids); cross-checks against vendors and accounts
