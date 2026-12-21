@@ -38,6 +38,18 @@ and a cost nobody reported is unknown, never zero.
 - `render_table` formats a text table; machine output uses the derived
   `serde::Serialize` implementations.
 
+## Command
+
+Read-only; nothing is compiled in, the data comes from the directory named.
+
+```sh
+caip check --profiles data
+caip kinds --profiles data [--shape act] [--json]
+caip order --profiles data [--json]
+```
+
+Exit status `0`, `1` when the data is invalid, `2` on a usage or file error.
+
 ## Gate
 
 From the crate root:
