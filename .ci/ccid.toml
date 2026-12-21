@@ -1,0 +1,27 @@
+schema = 1
+project = "caip"
+
+[render]
+render_schema = 2
+
+[checks.fmt]
+kind = "cargo"
+workspace = true
+actions = ["fmt"]
+
+[checks.clippy]
+kind = "cargo"
+workspace = true
+actions = ["clippy"]
+
+[checks.test]
+kind = "cargo"
+workspace = true
+actions = ["test"]
+
+[jobs.verify]
+scheduler = "forgejo"
+runs_on = "linux"
+checks = ["fmt", "clippy", "test"]
+workflow = "ci"
+command = ["ccid:run-declared-checks"]
