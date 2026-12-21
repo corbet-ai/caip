@@ -43,3 +43,38 @@ fn a_missing_file_is_2_and_bad_data_or_an_unknown_shape_is_1() {
     assert_eq!(out.status.code(), Some(1));
     assert!(out.stdout.is_empty());
 }
+
+/// A copy of the shipped data that `check` accepts.
+fn copy_of_data() -> tempfile::TempDir {
+    let dir = tempfile::tempdir().expect("temp dir");
+    std::fs::create_dir(dir.path().join("kinds")).expect("mkdir");
+    for name in ["order.toml", "kinds.toml", "kinds/act.toml"] {
+        std::fs::copy(data().join(name), dir.path().join(name)).expect("copy");
+    }
+    assert!(caip(&["check"], dir.path()).status.success());
+    dir
+}
+
+/// Two files of one kind: one would replace the other, whichever is listed later.
+#[test]
+fn a_profile_not_named_after_its_kind_is_refused_by_name() {
+    let dir = copy_of_data();
+    let kinds = dir.path().join("kinds");
+    std::fs::copy(kinds.join("act.toml"), kinds.join("act2.toml")).expect("copy");
+    let out = caip(&["check"], dir.path());
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("act2.toml"));
+}
+
+#[test]
+fn an_account_order_without_names_is_refused() {
+    let dir = copy_of_data();
+    for order in ["account_order = []\n", "account_order = [\"a\", \"\"]\n"] {
+        std::fs::write(dir.path().join("order.toml"), order).expect("write");
+        assert_eq!(
+            caip(&["check"], dir.path()).status.code(),
+            Some(1),
+            "{order}"
+        );
+    }
+}

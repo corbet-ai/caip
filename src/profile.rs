@@ -102,7 +102,8 @@ pub fn load_order(path: &Path) -> Result<ProfileOrder> {
     Ok(order)
 }
 
-/// Load every `.toml` kind profile from `dir`, keyed by `kind`.
+/// Load every `.toml` kind profile from `dir`, keyed by `kind`. Each file is
+/// `<kind>.toml`, so that no profile stands in for another unnoticed.
 pub fn load_kind_profiles(dir: &Path) -> Result<BTreeMap<String, KindProfile>> {
     let mut out = BTreeMap::new();
     for entry in std::fs::read_dir(dir).with_context(|| format!("cannot read {}", dir.display()))? {
@@ -113,6 +114,14 @@ pub fn load_kind_profiles(dir: &Path) -> Result<BTreeMap<String, KindProfile>> {
         let text = std::fs::read_to_string(&path)?;
         let kp: KindProfile =
             toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+        if path.file_stem().and_then(|s| s.to_str()) != Some(kp.kind.as_str()) {
+            bail!(
+                "{}: declares kind {:?}, so its name must be {}.toml",
+                path.display(),
+                kp.kind,
+                kp.kind
+            );
+        }
         out.insert(kp.kind.clone(), kp);
     }
     Ok(out)
@@ -139,10 +148,17 @@ pub fn load_profiles(dir: &Path) -> Result<Profiles> {
     Ok(profiles)
 }
 
-/// Validate only the self-contained profile rules: every profile `kind` is
+/// Validate only the self-contained profile rules: the account order names
+/// accounts, every profile `kind` is
 /// declared in the vocabulary (when non-empty), no kind has empty `tiers`,
 /// tier ids are unique within a kind, and `default_tier` names a tier.
 pub fn validate_profiles(p: &Profiles) -> Result<()> {
+    if p.order.account_order.is_empty() {
+        bail!("p/order.toml: account_order is empty");
+    }
+    if p.order.account_order.iter().any(String::is_empty) {
+        bail!("p/order.toml: account_order holds an empty name");
+    }
     let vocab_ids: HashSet<&str> = p.kinds_vocab.iter().map(|k| k.id.as_str()).collect();
     for kp in p.kinds.values() {
         if !vocab_ids.is_empty() && !vocab_ids.contains(kp.kind.as_str()) {

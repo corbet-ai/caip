@@ -48,7 +48,8 @@ caip kinds --profiles data [--shape act] [--json]
 caip order --profiles data [--json]
 ```
 
-Exit status `0`, `1` when the data is invalid, `2` on a usage or file error.
+Exit status `0`; `1` when the data or a value given is invalid (an unknown shape
+included); `2` when the command line cannot be read or a file cannot be.
 
 ## Gate
 
