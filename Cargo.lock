@@ -77,12 +77,14 @@ dependencies = [
 [[package]]
 name = "caih"
 version = "0.1.0"
-source = "git+https://git.corbet.ch/corbet-ai/caih.git?rev=10c6489c09e83e1d13326fe8fddb6b8b172649b1#10c6489c09e83e1d13326fe8fddb6b8b172649b1"
+source = "git+https://git.corbet.ch/corbet-ai/caih.git?rev=8444a093155584d4f2b795059b2ea37e2ea6a30a#8444a093155584d4f2b795059b2ea37e2ea6a30a"
 dependencies = [
  "anyhow",
+ "cfrgl",
  "libc",
  "nix",
  "serde",
+ "serde_ignored",
  "serde_json",
  "toml",
  "wait-timeout",
@@ -107,7 +109,7 @@ dependencies = [
 [[package]]
 name = "caiu"
 version = "0.1.0"
-source = "git+https://git.corbet.ch/corbet-ai/caiu.git?rev=ee887af7c6fd352aad4b8af885a24457f4edc201#ee887af7c6fd352aad4b8af885a24457f4edc201"
+source = "git+https://git.corbet.ch/corbet-ai/caiu.git?rev=901666bef46748eff8ab87eda1179e67da78295d#901666bef46748eff8ab87eda1179e67da78295d"
 dependencies = [
  "anyhow",
  "caie",
@@ -128,6 +130,14 @@ name = "cfg_aliases"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
+
+[[package]]
+name = "cfrgl"
+version = "0.5.5"
+source = "git+https://git.corbet.ch/corbet-forge/cidl.git?rev=aae407c850c359b06bdcced5457e442c8a6a5aaa#aae407c850c359b06bdcced5457e442c8a6a5aaa"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "clap"
