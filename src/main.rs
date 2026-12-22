@@ -62,6 +62,29 @@ fn check(dir: &Path) -> Result<String> {
     ))
 }
 
+/// Left-aligned columns under their names.
+fn table(head: &[&str; 4], rows: &[Vec<String>]) -> String {
+    let head: Vec<String> = head.iter().map(|&h| h.to_owned()).collect();
+    let lines = || std::iter::once(&head).chain(rows);
+    let mut widths = [0; 4];
+    for line in lines() {
+        for (width, cell) in widths.iter_mut().zip(line) {
+            *width = (*width).max(cell.chars().count());
+        }
+    }
+    let out: Vec<String> = lines()
+        .map(|line| {
+            let cells: Vec<String> = line
+                .iter()
+                .zip(widths)
+                .map(|(cell, width)| format!("{cell:<width$}"))
+                .collect();
+            cells.join("  ").trim_end().to_owned()
+        })
+        .collect();
+    out.join("\n")
+}
+
 fn run(command: Command) -> Result<String> {
     Ok(match command {
         Command::Check { dir } => check(&dir.profiles)?,
@@ -82,9 +105,7 @@ fn run(command: Command) -> Result<String> {
                         ]
                     })
                     .collect();
-                caiu::table::render(&["id", "shape", "origin", "label"], &rows)
-                    .trim_end()
-                    .to_string()
+                table(&["id", "shape", "origin", "label"], &rows)
             }
         }
         Command::Order { dir, json } => {

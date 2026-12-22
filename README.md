@@ -24,7 +24,7 @@ The data was moved from the `cai` root repository.
 
 ## Proven-settings reporting
 
-`caip::report` is a lookup over
+`caip::report`, behind the `report` feature (off by default), is a lookup over
 [`caiu`](https://git.corbet.ch/corbet-ai/caiu)'s summary of the run journal and
 the events [`caie`](https://git.corbet.ch/corbet-ai/caie) records. The join and
 the cost rules are `caiu`'s: a `LAND` verdict is a reviewer's word and only a
