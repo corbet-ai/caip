@@ -167,3 +167,8 @@ status = "unmeasured"
 account = "example-claude"
 model = "opus"
 status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude-second"
+model = "opus"
+status = "unmeasured"

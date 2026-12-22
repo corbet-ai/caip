@@ -78,3 +78,8 @@ account = "example-claude"
 model = "sonnet"
 access = "claude-completion"
 status = "unmeasured"
+
+[[tiers.candidates]]
+account = "example-claude-second"
+model = "sonnet"
+status = "unmeasured"
