@@ -126,6 +126,22 @@ fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
     assert!(load("schema = 1\n").1.is_ok());
     assert!(load("schema = 2\n").0.is_err());
     assert!(load("allow_any = true\n").0.is_err());
+    for binding in [
+        "off = true",
+        "serves = []",
+        "\"zone.max\" = 1",
+        "extra = { deny = [1] }",
+        "limits.price = 1",
+        "rules = [{ a = 1 }, { b = { zone = 1 } }]",
+    ] {
+        assert!(load(&format!("{binding}\n")).0.is_err(), "{binding}");
+    }
+    assert!(load("offset = 1\n").0.is_ok());
+    // No part of a quoted name with a dot is printed.
+    let (read, owned) = load("\"sk-ant.ABCDEF\" = 1\n");
+    assert!(read.is_ok());
+    let why = format!("{:#}", owned.expect_err("owner"));
+    assert!(!why.contains("sk-ant") && !why.contains("ABCDEF"), "{why}");
 }
 
 #[test]
