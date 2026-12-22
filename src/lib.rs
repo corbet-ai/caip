@@ -7,6 +7,7 @@
 
 pub mod kinds;
 pub mod profile;
+pub mod read;
 #[cfg(feature = "report")]
 pub mod report;
 
@@ -16,7 +17,7 @@ pub use kinds::{
 };
 pub use profile::{
     KindProfile, ProfileCandidate, ProfileOrder, Profiles, TierProfile, TierSettings, account_rank,
-    load_kind_profiles, load_order, load_profiles, validate_profiles,
+    load_kind_profiles, load_order, load_profiles, load_profiles_strict, validate_profiles,
 };
 #[cfg(feature = "report")]
 pub use report::{

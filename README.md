@@ -12,6 +12,11 @@ data/kinds.toml        the kind vocabulary (one [[kind]] table per kind)
 data/kinds/<kind>.toml  per-kind tier ladder and candidate settings
 ```
 
+`caip check` owns these files and refuses every field it does not know. The
+library passes over an added field with a notice naming the file; a field about
+zones, prices or rights it refuses too. `schema = 1` (or nothing) at the top of a
+file; a higher number says a field changed its meaning and is refused.
+
 A kind profile may date its model list with `as_of = "YYYY-MM-DD"` and `source`
 (an address or a command). Nothing is dated that was not read there.
 

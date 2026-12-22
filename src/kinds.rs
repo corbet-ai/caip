@@ -22,7 +22,6 @@ pub const ALLOWED_MODALITIES: &[&str] = &[
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct KindEntry {
     pub id: String,
     pub label: String,
@@ -35,7 +34,6 @@ pub struct KindEntry {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
 struct KindsFile {
     #[serde(default)]
     kind: Vec<KindEntry>,
@@ -43,10 +41,16 @@ struct KindsFile {
 
 /// Load and validate `p/kinds.toml`.
 pub fn load_kinds_vocab(path: &Path) -> Result<Vec<KindEntry>> {
+    kinds_vocab(path, false)
+}
+
+pub(crate) fn kinds_vocab(path: &Path, strict: bool) -> Result<Vec<KindEntry>> {
     let text =
         std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
-    let parsed: KindsFile =
-        toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+    let parsed: KindsFile = crate::read::parse(&text)
+        .with_context(|| format!("parse {}", path.display()))?
+        .accept(path, strict)
+        .map_err(anyhow::Error::msg)?;
     validate_kinds_vocab(&parsed.kind)?;
     Ok(parsed.kind)
 }

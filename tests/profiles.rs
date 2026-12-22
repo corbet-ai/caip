@@ -107,3 +107,23 @@ fn rejects_missing_default_tier() {
     assert!(err.to_string().contains("default_tier"), "{err}");
     assert!(err.to_string().contains("not found in tiers"), "{err}");
 }
+
+#[test]
+fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let order = dir.path().join("order.toml");
+    std::fs::create_dir(dir.path().join("kinds")).expect("kinds");
+    let load = |head: &str| {
+        std::fs::write(&order, format!("{head}account_order = [\"a\"]\n")).expect("write");
+        (
+            caip::load_order(&order),
+            caip::load_profiles_strict(dir.path()),
+        )
+    };
+    let (read, owned) = load("added = 1\n");
+    assert!(read.is_ok());
+    assert!(format!("{:#}", owned.expect_err("owner")).contains("unknown field"));
+    assert!(load("schema = 1\n").1.is_ok());
+    assert!(load("schema = 2\n").0.is_err());
+    assert!(load("allow_any = true\n").0.is_err());
+}

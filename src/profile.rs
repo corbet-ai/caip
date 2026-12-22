@@ -11,7 +11,7 @@ use std::path::Path;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use crate::kinds::{KindEntry, load_kinds_vocab};
+use crate::kinds::{KindEntry, kinds_vocab};
 
 fn default_unmeasured() -> String {
     "unmeasured".into()
@@ -23,7 +23,6 @@ fn default_declared_unmeasured() -> String {
 
 /// Global declared account order (`p/order.toml`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ProfileOrder {
     #[serde(default = "default_declared_unmeasured")]
     pub status: String,
@@ -32,7 +31,6 @@ pub struct ProfileOrder {
 
 /// Proven/declared settings for one `(kind, tier)`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct TierSettings {
     #[serde(default)]
     pub tools: Option<bool>,
@@ -48,7 +46,6 @@ pub struct TierSettings {
 
 /// One candidate entry within a tier's declared order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ProfileCandidate {
     pub account: String,
     pub model: String,
@@ -60,7 +57,6 @@ pub struct ProfileCandidate {
 
 /// One tier on a kind's ladder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct TierProfile {
     pub id: String,
     #[serde(default)]
@@ -74,7 +70,6 @@ pub struct TierProfile {
 
 /// Kind profile (`p/kinds/<kind>.toml`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct KindProfile {
     pub kind: String,
     #[serde(default)]
@@ -101,16 +96,26 @@ pub struct Profiles {
 
 /// Load `p/order.toml` from `path`.
 pub fn load_order(path: &Path) -> Result<ProfileOrder> {
+    order_file(path, false)
+}
+
+fn order_file(path: &Path, strict: bool) -> Result<ProfileOrder> {
     let text =
         std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
-    let order: ProfileOrder =
-        toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+    let order: ProfileOrder = crate::read::parse(&text)
+        .with_context(|| format!("parse {}", path.display()))?
+        .accept(path, strict)
+        .map_err(anyhow::Error::msg)?;
     Ok(order)
 }
 
 /// Load every `.toml` kind profile from `dir`, keyed by `kind`. Each file is
 /// `<kind>.toml`, so that no profile stands in for another unnoticed.
 pub fn load_kind_profiles(dir: &Path) -> Result<BTreeMap<String, KindProfile>> {
+    kind_files(dir, false)
+}
+
+fn kind_files(dir: &Path, strict: bool) -> Result<BTreeMap<String, KindProfile>> {
     let mut out = BTreeMap::new();
     for entry in std::fs::read_dir(dir).with_context(|| format!("cannot read {}", dir.display()))? {
         let path = entry?.path();
@@ -118,8 +123,10 @@ pub fn load_kind_profiles(dir: &Path) -> Result<BTreeMap<String, KindProfile>> {
             continue;
         }
         let text = std::fs::read_to_string(&path)?;
-        let kp: KindProfile =
-            toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+        let kp: KindProfile = crate::read::parse(&text)
+            .with_context(|| format!("parse {}", path.display()))?
+            .accept(&path, strict)
+            .map_err(anyhow::Error::msg)?;
         if path.file_stem().and_then(|s| s.to_str()) != Some(kp.kind.as_str()) {
             bail!(
                 "{}: declares kind {:?}, so its name must be {}.toml",
@@ -137,11 +144,21 @@ pub fn load_kind_profiles(dir: &Path) -> Result<BTreeMap<String, KindProfile>> {
 /// is optional: absent `kinds.toml` means an empty `kinds_vocab`), then run
 /// the self-contained profile validation.
 pub fn load_profiles(dir: &Path) -> Result<Profiles> {
-    let order = load_order(&dir.join("order.toml"))?;
-    let kinds = load_kind_profiles(&dir.join("kinds"))?;
+    profiles_in(dir, false)
+}
+
+/// As [`load_profiles`], refusing every unknown field: the check of the files'
+/// owner.
+pub fn load_profiles_strict(dir: &Path) -> Result<Profiles> {
+    profiles_in(dir, true)
+}
+
+fn profiles_in(dir: &Path, strict: bool) -> Result<Profiles> {
+    let order = order_file(&dir.join("order.toml"), strict)?;
+    let kinds = kind_files(&dir.join("kinds"), strict)?;
     let kinds_vocab_path = dir.join("kinds.toml");
     let kinds_vocab = if kinds_vocab_path.exists() {
-        load_kinds_vocab(&kinds_vocab_path)?
+        kinds_vocab(&kinds_vocab_path, strict)?
     } else {
         Vec::new()
     };
