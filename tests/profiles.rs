@@ -127,3 +127,11 @@ fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
     assert!(load("schema = 2\n").0.is_err());
     assert!(load("allow_any = true\n").0.is_err());
 }
+
+#[test]
+fn a_kind_profile_that_is_not_utf8_is_named() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("broken.toml"), [0xff, 0xfe]).unwrap();
+    let error = format!("{:#}", caip::load_kind_profiles(dir.path()).unwrap_err());
+    assert!(error.contains("broken.toml"), "{error}");
+}

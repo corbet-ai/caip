@@ -122,7 +122,8 @@ fn kind_files(dir: &Path, strict: bool) -> Result<BTreeMap<String, KindProfile>>
         if path.extension().and_then(|e| e.to_str()) != Some("toml") {
             continue;
         }
-        let text = std::fs::read_to_string(&path)?;
+        let text = std::fs::read_to_string(&path)
+            .with_context(|| format!("cannot read {}", path.display()))?;
         let kp: KindProfile = crate::read::parse(&text)
             .with_context(|| format!("parse {}", path.display()))?
             .accept(&path, strict)
