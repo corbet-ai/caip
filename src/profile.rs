@@ -106,7 +106,24 @@ fn order_file(path: &Path, strict: bool) -> Result<ProfileOrder> {
         .with_context(|| format!("parse {}", path.display()))?
         .accept(path, strict)
         .map_err(anyhow::Error::msg)?;
+    validate_order(&order)?;
     Ok(order)
+}
+
+fn validate_order(order: &ProfileOrder) -> Result<()> {
+    if order.account_order.is_empty() {
+        bail!("p/order.toml: account_order is empty");
+    }
+    let mut seen = HashSet::new();
+    for account in &order.account_order {
+        if account.trim().is_empty() {
+            bail!("p/order.toml: account_order holds an empty name");
+        }
+        if !seen.insert(account.as_str()) {
+            bail!("p/order.toml: duplicate account {account:?} in account_order");
+        }
+    }
+    Ok(())
 }
 
 /// Load every `.toml` kind profile from `dir`, keyed by `kind`. Each file is
@@ -145,24 +162,37 @@ fn kind_files(dir: &Path, strict: bool) -> Result<BTreeMap<String, KindProfile>>
 /// is optional: absent `kinds.toml` means an empty `kinds_vocab`), then run
 /// the self-contained profile validation.
 pub fn load_profiles(dir: &Path) -> Result<Profiles> {
-    profiles_in(dir, false)
+    profiles_in(dir, false, false)
 }
 
 /// As [`load_profiles`], refusing every unknown field: the check of the files'
 /// owner.
 pub fn load_profiles_strict(dir: &Path) -> Result<Profiles> {
-    profiles_in(dir, true)
+    profiles_in(dir, true, false)
 }
 
-fn profiles_in(dir: &Path, strict: bool) -> Result<Profiles> {
-    let order = order_file(&dir.join("order.toml"), strict)?;
-    let kinds = kind_files(&dir.join("kinds"), strict)?;
+/// As [`load_profiles_strict`], requiring `kinds.toml` to be present and reading it once.
+#[doc(hidden)]
+pub fn load_profiles_strict_with_vocab(dir: &Path) -> Result<Profiles> {
+    profiles_in(dir, true, true)
+}
+
+fn profiles_in(dir: &Path, strict: bool, require_vocab: bool) -> Result<Profiles> {
     let kinds_vocab_path = dir.join("kinds.toml");
-    let kinds_vocab = if kinds_vocab_path.exists() {
+    let kinds_vocab = if require_vocab {
         kinds_vocab(&kinds_vocab_path, strict)?
     } else {
-        Vec::new()
+        match std::fs::symlink_metadata(&kinds_vocab_path) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+            Ok(_) => kinds_vocab(&kinds_vocab_path, strict)?,
+            Err(e) => {
+                return Err(anyhow::Error::new(e)
+                    .context(format!("cannot read {}", kinds_vocab_path.display())));
+            }
+        }
     };
+    let order = order_file(&dir.join("order.toml"), strict)?;
+    let kinds = kind_files(&dir.join("kinds"), strict)?;
     let profiles = Profiles {
         order,
         kinds,
@@ -185,12 +215,7 @@ fn is_day(text: &str) -> bool {
 /// declared in the vocabulary (when non-empty), no kind has empty `tiers`,
 /// tier ids are unique within a kind, and `default_tier` names a tier.
 pub fn validate_profiles(p: &Profiles) -> Result<()> {
-    if p.order.account_order.is_empty() {
-        bail!("p/order.toml: account_order is empty");
-    }
-    if p.order.account_order.iter().any(String::is_empty) {
-        bail!("p/order.toml: account_order holds an empty name");
-    }
+    validate_order(&p.order)?;
     let vocab_ids: HashSet<&str> = p.kinds_vocab.iter().map(|k| k.id.as_str()).collect();
     for kp in p.kinds.values() {
         if kp.as_of.as_deref().is_some_and(|day| !is_day(day)) {

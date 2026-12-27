@@ -151,3 +151,33 @@ fn a_kind_profile_that_is_not_utf8_is_named() {
     let error = format!("{:#}", caip::load_kind_profiles(dir.path()).unwrap_err());
     assert!(error.contains("broken.toml"), "{error}");
 }
+
+#[cfg(unix)]
+#[test]
+fn broken_or_looping_kinds_vocab_symlink_is_an_error() {
+    let (_dir, root) = fixture_dir();
+    write_profile(&root, "bogus.toml", &kind_toml("bogus", "fast", TIER_FAST));
+    let vocab = root.join("kinds.toml");
+
+    std::fs::remove_file(&vocab).unwrap();
+    std::os::unix::fs::symlink(root.join("nonexistent.toml"), &vocab).unwrap();
+    assert!(load_profiles(&root).is_err(), "dangling symlink");
+    assert!(
+        caip::load_profiles_strict(&root).is_err(),
+        "dangling symlink (strict)"
+    );
+
+    std::fs::remove_file(&vocab).unwrap();
+    std::os::unix::fs::symlink(&vocab, &vocab).unwrap();
+    assert!(load_profiles(&root).is_err(), "symlink loop");
+}
+
+#[test]
+fn schema_zero_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dir.path().join("kinds")).unwrap();
+    let order = dir.path().join("order.toml");
+    std::fs::write(&order, "schema = 0\naccount_order = [\"a\"]\n").unwrap();
+    assert!(caip::load_order(&order).is_err());
+    assert!(caip::load_profiles_strict(dir.path()).is_err());
+}

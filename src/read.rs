@@ -38,10 +38,15 @@ pub fn parse<T: DeserializeOwned>(text: &str) -> Result<Parsed<T>, toml::de::Err
         schema: Option<u32>,
     }
     if let Some(schema) = toml::from_str::<Head>(text)?.schema
-        && schema > SCHEMA
+        && schema != SCHEMA
     {
+        if schema > SCHEMA {
+            return Err(toml::de::Error::custom(format!(
+                "file schema {schema} is newer than {SCHEMA}, the last this reader knows"
+            )));
+        }
         return Err(toml::de::Error::custom(format!(
-            "file schema {schema} is newer than {SCHEMA}, the last this reader knows"
+            "unsupported file schema {schema} (expected {SCHEMA})"
         )));
     }
     let mut unknown = Vec::new();

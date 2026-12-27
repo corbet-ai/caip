@@ -90,3 +90,43 @@ fn a_model_list_may_say_when_and_where_it_was_read() {
         assert_eq!(caip(&["check"], dir.path()).status.success(), ok, "{day}");
     }
 }
+
+#[test]
+fn check_refuses_unknown_field_in_kinds_vocab_without_passed_over_notice() {
+    let dir = copy_of_data();
+    let kinds = dir.path().join("kinds.toml");
+    let body = std::fs::read_to_string(&kinds).expect("read");
+    std::fs::write(&kinds, format!("added = 1\n{body}")).expect("write");
+    let out = caip(&["check"], dir.path());
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(!err.contains("passed over"), "{err}");
+}
+
+#[test]
+fn order_and_check_refuse_blank_and_duplicate_accounts() {
+    for order in [
+        "account_order = []\n",
+        "account_order = [\"a\", \"\"]\n",
+        "account_order = [\"   \"]\n",
+        "account_order = [\"a\", \"a\"]\n",
+    ] {
+        let dir = copy_of_data();
+        let order_path = dir.path().join("order.toml");
+        std::fs::write(&order_path, order).expect("write");
+        assert!(
+            caip::load_order(&order_path).is_err(),
+            "load_order: {order}"
+        );
+        assert_eq!(
+            caip(&["order"], dir.path()).status.code(),
+            Some(1),
+            "order: {order}"
+        );
+        assert_eq!(
+            caip(&["check"], dir.path()).status.code(),
+            Some(1),
+            "check: {order}"
+        );
+    }
+}

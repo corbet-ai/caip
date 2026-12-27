@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result};
-use caip::{filter_kinds_by_shape, load_kinds_vocab, load_order, load_profiles_strict};
+use caip::{filter_kinds_by_shape, load_kinds_vocab, load_order};
 use clap::{Args, Parser, Subcommand};
 
 /// The model-work kinds, their tier ladders and the declared account order.
@@ -52,11 +52,10 @@ enum Command {
 
 fn check(dir: &Path) -> Result<String> {
     // `load_profiles` allows a directory without a vocabulary; a check does not.
-    let kinds = load_kinds_vocab(&dir.join("kinds.toml"))?;
-    let profiles = load_profiles_strict(dir)?;
+    let profiles = caip::profile::load_profiles_strict_with_vocab(dir)?;
     Ok(format!(
         "ok: {} kinds, {} kind profiles, {} accounts",
-        kinds.len(),
+        profiles.kinds_vocab.len(),
         profiles.kinds.len(),
         profiles.order.account_order.len()
     ))
