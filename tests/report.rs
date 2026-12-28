@@ -54,7 +54,8 @@ impl Journals {
     }
 
     fn verdict_land(&self, piece: &str, attempt: u8) {
-        let mut verdict = caie::VerdictEvent::new("LAND", "reviewer", 150).expect("verdict");
+        let mut verdict =
+            caie::VerdictEvent::new("LAND", "reviewer@git.example.org", 150).expect("verdict");
         verdict.order_id = Some(format!("o-{piece}"));
         verdict.slice_id = Some(format!("sl-{piece}"));
         verdict.request_id = Some(format!("req-{piece}-{attempt}"));

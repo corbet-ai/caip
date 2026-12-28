@@ -7,7 +7,7 @@
 
 pub mod kinds;
 pub mod profile;
-pub mod read;
+pub use caiv::read;
 #[cfg(feature = "report")]
 pub mod report;
 
