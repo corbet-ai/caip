@@ -130,3 +130,21 @@ fn order_and_check_refuse_blank_and_duplicate_accounts() {
         );
     }
 }
+
+#[test]
+fn order_notes_passed_over_unknown_field_on_stderr_without_echoing_key() {
+    let dir = copy_of_data();
+    std::fs::write(
+        dir.path().join("order.toml"),
+        "\"sk-ant.ABCDEF\" = 1\naccount_order = [\"a\"]\n",
+    )
+    .expect("write");
+    let out = caip(&["order"], dir.path());
+    assert!(out.status.success(), "{out:?}");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        err.contains("notice:") && err.contains("passed over"),
+        "{err}"
+    );
+    assert!(!err.contains("sk-ant") && !err.contains("ABCDEF"), "{err}");
+}

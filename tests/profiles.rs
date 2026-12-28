@@ -137,6 +137,12 @@ fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
         assert!(load(&format!("{binding}\n")).0.is_err(), "{binding}");
     }
     assert!(load("offset = 1\n").0.is_ok());
+    for benign in [
+        "extra = { note = \"ok\" }",
+        "rules = [{ a = 1 }, { b = { note = 1 } }]",
+    ] {
+        assert!(load(&format!("{benign}\n")).0.is_ok(), "{benign}");
+    }
     // No part of a quoted name with a dot is printed.
     let (read, owned) = load("\"sk-ant.ABCDEF\" = 1\n");
     assert!(read.is_ok());

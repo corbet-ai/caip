@@ -23,10 +23,18 @@ impl Journals {
         self.dir.path().join(name)
     }
 
-    fn run(&self, piece: &str, attempt: u8, account: &str, pass: bool, cost: Option<f64>) {
+    fn run(
+        &self,
+        piece: &str,
+        attempt: u8,
+        (kind, tier, model): (&str, &str, &str),
+        account: &str,
+        pass: bool,
+        cost: Option<f64>,
+    ) {
         let record = serde_json::from_value(json!({
-            "ts": 100 + u64::from(attempt), "kind": "act", "tier": "fast", "bucket": "act",
-            "account": account, "source": account, "model": "m1", "attempt": attempt,
+            "ts": 100 + u64::from(attempt), "kind": kind, "tier": tier, "bucket": kind,
+            "account": account, "source": account, "model": model, "attempt": attempt,
             "order_id": format!("o-{piece}"), "slice_id": format!("sl-{piece}"),
             "request_id": format!("req-{piece}-{attempt}"), "pass": pass, "winner": pass,
             "seconds": 1.0, "cost": cost,
@@ -126,7 +134,7 @@ fn absent_journals_give_no_rows_and_a_header_only_table() {
 #[test]
 fn a_land_verdict_proves_nothing_until_the_factory_reports_the_landing() {
     let journals = Journals::new();
-    journals.run("a", 1, "acc", true, Some(0.5));
+    journals.run("a", 1, ("act", "fast", "m1"), "acc", true, Some(0.5));
     journals.verdict_land("a", 1);
     assert!(!is_proven(&journals.summary().rows[0]));
 
@@ -137,8 +145,8 @@ fn a_land_verdict_proves_nothing_until_the_factory_reports_the_landing() {
 #[test]
 fn a_piece_of_two_attempts_lands_once() {
     let journals = Journals::new();
-    journals.run("a", 1, "acc", false, Some(0.25));
-    journals.run("a", 2, "acc", true, Some(0.5));
+    journals.run("a", 1, ("act", "fast", "m1"), "acc", false, Some(0.25));
+    journals.run("a", 2, ("act", "fast", "m1"), "acc", true, Some(0.5));
     journals.land("a", 2);
     let rows = journals.summary().rows;
     assert_eq!(rows.len(), 1);
@@ -149,7 +157,7 @@ fn a_piece_of_two_attempts_lands_once() {
 #[test]
 fn an_unreported_cost_is_unknown_never_zero() {
     let journals = Journals::new();
-    journals.run("a", 1, "acc", true, None);
+    journals.run("a", 1, ("act", "fast", "m1"), "acc", true, None);
     journals.land("a", 1);
     let rows = journals.summary().rows;
     assert!(is_proven(&rows[0]));
@@ -169,20 +177,26 @@ fn proven_candidates_are_the_declared_ones_with_a_landing_sorted_and_once() {
         ("c", "acc"),
         ("d", "undeclared"),
     ] {
-        journals.run(piece, 1, account, true, Some(0.1));
+        journals.run(piece, 1, ("act", "fast", "m1"), account, true, Some(0.1));
         journals.land(piece, 1);
     }
-    journals.run("e", 1, "unlanded", true, Some(0.1));
-    let profiles = make_profiles(&[(
-        "act",
-        "fast",
-        &[
-            ("zed", "m1"),
-            ("acc", "m1"),
-            ("acc", "m1"),
-            ("unlanded", "m1"),
-        ],
-    )]);
+    journals.run("e", 1, ("act", "fast", "m1"), "unlanded", true, Some(0.1));
+    journals.run("f", 1, ("planning", "fast", "m1"), "acc", true, Some(0.1));
+    let profiles = make_profiles(&[
+        (
+            "act",
+            "fast",
+            &[
+                ("zed", "m1"),
+                ("acc", "m1"),
+                ("acc", "m1"),
+                ("acc", "m2"),
+                ("unlanded", "m1"),
+            ],
+        ),
+        ("act", "slow", &[("acc", "m1")]),
+        ("planning", "fast", &[("acc", "m1")]),
+    ]);
     let found = proven_candidates(&profiles, &journals.summary().rows);
     let want = |account: &str| ProvenRef {
         kind: "act".into(),
