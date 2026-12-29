@@ -150,23 +150,23 @@ fn order_notes_passed_over_unknown_field_on_stderr_without_echoing_key() {
 }
 
 #[test]
-fn check_handles_absent_valid_and_invalid_prompting_sheets() {
+fn check_handles_absent_valid_and_invalid_prompt_sheets() {
     let dir = copy_of_data();
     let out = caip(&["check"], dir.path());
     assert!(out.status.success(), "{out:?}");
     let msg = String::from_utf8_lossy(&out.stdout);
-    assert!(msg.contains("0 prompting sheets"), "{msg}");
+    assert!(msg.contains("0 prompt sheets"), "{msg}");
 
-    let prompting = dir.path().join("prompting");
-    std::fs::create_dir(&prompting).expect("mkdir prompting");
+    let prompt_dir = dir.path().join("prompt");
+    std::fs::create_dir(&prompt_dir).expect("mkdir");
     let fixture =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/prompting/example-image-1.toml");
-    let sheet_path = prompting.join("example-image-1.toml");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/prompt/example-image-1.toml");
+    let sheet_path = prompt_dir.join("example-image-1.toml");
     std::fs::copy(&fixture, &sheet_path).expect("copy fixture");
     let out = caip(&["check"], dir.path());
     assert!(out.status.success(), "{out:?}");
     let msg = String::from_utf8_lossy(&out.stdout);
-    assert!(msg.contains("1 prompting sheets"), "{msg}");
+    assert!(msg.contains("1 prompt sheets"), "{msg}");
 
     // Unknown field is refused in strict `caip check`.
     let body = std::fs::read_to_string(&sheet_path).expect("read");
@@ -176,7 +176,7 @@ fn check_handles_absent_valid_and_invalid_prompting_sheets() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(!err.contains("passed over"), "{err}");
 
-    // Invalid prompting sheet (unknown kind) is refused with exit 1.
+    // Invalid prompt sheet (unknown kind) is refused with exit 1.
     std::fs::write(
         &sheet_path,
         body.replace("text-to-image", "not-a-real-kind"),

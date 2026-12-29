@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use caip::kinds::load_kinds_vocab;
-use caip::prompting::{SecondsLimit, load_sheets, load_sheets_strict};
+use caip::prompt::{SecondsLimit, load_sheets, load_sheets_strict};
 use sha2::{Digest, Sha256};
 
 fn vocab() -> Vec<caip::KindEntry> {
@@ -34,7 +34,7 @@ answers = [{answers}]
 #[test]
 fn loads_example_sheet_and_computes_sha256_revision() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let dir = root.join("tests/fixtures/prompting");
+    let dir = root.join("tests/fixtures/prompt");
     let sheets = load_sheets_strict(&dir, &vocab()).expect("example sheet must validate");
     assert_eq!(sheets.len(), 1);
 
@@ -65,7 +65,7 @@ fn loads_example_sheet_and_computes_sha256_revision() {
 #[test]
 fn missing_directory_means_no_sheets() {
     let dir = tempfile::tempdir().expect("tempdir");
-    let missing = dir.path().join("prompting");
+    let missing = dir.path().join("prompt");
     assert!(load_sheets(&missing, &vocab()).expect("lenient").is_empty());
     assert!(
         load_sheets_strict(&missing, &vocab())
@@ -76,9 +76,9 @@ fn missing_directory_means_no_sheets() {
 
 #[cfg(unix)]
 #[test]
-fn broken_prompting_symlink_is_an_error() {
+fn broken_prompt_symlink_is_an_error() {
     let dir = tempfile::tempdir().expect("tempdir");
-    let link = dir.path().join("prompting");
+    let link = dir.path().join("prompt");
     std::os::unix::fs::symlink(dir.path().join("absent"), &link).expect("symlink");
     assert!(load_sheets(&link, &vocab()).is_err());
     assert!(load_sheets_strict(&link, &vocab()).is_err());

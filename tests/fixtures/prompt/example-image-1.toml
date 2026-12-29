@@ -1,4 +1,4 @@
-# Invented example prompting sheet for tests only.
+# Invented example prompt sheet for tests only.
 schema = 1
 reader = "example-image-1"
 read = "2026-12-29"

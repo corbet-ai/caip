@@ -1,4 +1,4 @@
-//! Loader and validator for prompting sheets (`data/prompting/<reader>.toml`).
+//! Loader and validator for prompt sheets (`data/prompt/<reader>.toml`).
 //!
 //! Each sheet describes how one model (or the model behind a driver) wants to be
 //! asked: rules backed by opened HTTPS sources, known limits, and order-form
@@ -19,14 +19,14 @@ pub const MAX_RULE_TEXT_CHARS: usize = 300;
 
 /// One offer `(model, access)` through which a sheet's reader is reached.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PromptingAnswer {
+pub struct PromptAnswer {
     pub model: String,
     pub access: String,
 }
 
-/// One prompting rule with an opened HTTPS source.
+/// One prompt rule with an opened HTTPS source.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PromptingRule {
+pub struct PromptRule {
     pub id: String,
     pub text: String,
     pub source: String,
@@ -42,7 +42,7 @@ pub enum SecondsLimit {
 
 /// Optional known limits for a reader; omitted fields stay absent in JSON.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PromptingLimits {
+pub struct PromptLimits {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prompt_chars: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -55,7 +55,7 @@ pub struct PromptingLimits {
     pub seconds: Option<SecondsLimit>,
 }
 
-impl PromptingLimits {
+impl PromptLimits {
     /// True when no limit field is known.
     pub fn is_empty(&self) -> bool {
         self.prompt_chars.is_none()
@@ -66,17 +66,17 @@ impl PromptingLimits {
     }
 }
 
-/// A loaded prompting sheet together with the SHA-256 revision of its file bytes.
+/// A loaded prompt sheet together with the SHA-256 revision of its file bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PromptingSheet {
+pub struct PromptSheet {
     pub reader: String,
     pub read: String,
     pub revision: String,
     pub kinds: Vec<String>,
-    pub answers: Vec<PromptingAnswer>,
-    pub rules: Vec<PromptingRule>,
-    #[serde(default, skip_serializing_if = "PromptingLimits::is_empty")]
-    pub limits: PromptingLimits,
+    pub answers: Vec<PromptAnswer>,
+    pub rules: Vec<PromptRule>,
+    #[serde(default, skip_serializing_if = "PromptLimits::is_empty")]
+    pub limits: PromptLimits,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cannot: Vec<String>,
 }
@@ -89,11 +89,11 @@ struct SheetFile {
     read: String,
     kinds: Vec<String>,
     #[serde(default)]
-    answers: Vec<PromptingAnswer>,
+    answers: Vec<PromptAnswer>,
     #[serde(default)]
-    rules: Vec<PromptingRule>,
+    rules: Vec<PromptRule>,
     #[serde(default)]
-    limits: PromptingLimits,
+    limits: PromptLimits,
     #[serde(default)]
     cannot: Vec<String>,
 }
@@ -119,12 +119,9 @@ fn is_https_url(s: &str) -> bool {
     !host.is_empty()
 }
 
-/// Load and validate all `.toml` prompting sheets in `dir` (lenient on unknown
+/// Load and validate all `.toml` prompt sheets in `dir` (lenient on unknown
 /// non-binding fields). A missing directory means no sheets and is allowed.
-pub fn load_sheets(
-    dir: &Path,
-    kinds_vocab: &[KindEntry],
-) -> Result<BTreeMap<String, PromptingSheet>> {
+pub fn load_sheets(dir: &Path, kinds_vocab: &[KindEntry]) -> Result<BTreeMap<String, PromptSheet>> {
     load_sheets_in(dir, kinds_vocab, false)
 }
 
@@ -132,7 +129,7 @@ pub fn load_sheets(
 pub fn load_sheets_strict(
     dir: &Path,
     kinds_vocab: &[KindEntry],
-) -> Result<BTreeMap<String, PromptingSheet>> {
+) -> Result<BTreeMap<String, PromptSheet>> {
     load_sheets_in(dir, kinds_vocab, true)
 }
 
@@ -140,7 +137,7 @@ fn load_sheets_in(
     dir: &Path,
     kinds_vocab: &[KindEntry],
     strict: bool,
-) -> Result<BTreeMap<String, PromptingSheet>> {
+) -> Result<BTreeMap<String, PromptSheet>> {
     match std::fs::symlink_metadata(dir) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
         Err(e) => {
@@ -171,7 +168,7 @@ fn load_sheets_in(
                 file.reader
             );
         }
-        let sheet = PromptingSheet {
+        let sheet = PromptSheet {
             reader: file.reader,
             read: file.read,
             revision,
@@ -187,51 +184,48 @@ fn load_sheets_in(
     Ok(out)
 }
 
-/// Validate a set of prompting sheets against the kind vocabulary.
-pub fn validate(
-    sheets: &BTreeMap<String, PromptingSheet>,
-    kinds_vocab: &[KindEntry],
-) -> Result<()> {
+/// Validate a set of prompt sheets against the kind vocabulary.
+pub fn validate(sheets: &BTreeMap<String, PromptSheet>, kinds_vocab: &[KindEntry]) -> Result<()> {
     let vocab_ids: HashSet<&str> = kinds_vocab.iter().map(|k| k.id.as_str()).collect();
     let mut seen_answers: HashMap<(&str, &str, &str), &str> = HashMap::new();
 
     for (key, sheet) in sheets {
         let reader = sheet.reader.as_str();
         if reader.trim().is_empty() {
-            bail!("prompting sheet {key:?}: empty reader");
+            bail!("prompt sheet {key:?}: empty reader");
         }
         if key != reader {
-            bail!("prompting sheet {key:?}: key does not match reader {reader:?}");
+            bail!("prompt sheet {key:?}: key does not match reader {reader:?}");
         }
         if !crate::profile::is_day(&sheet.read) {
-            bail!("prompting/{reader}.toml: read is not a day, YYYY-MM-DD");
+            bail!("prompt/{reader}.toml: read is not a day, YYYY-MM-DD");
         }
         if sheet.kinds.is_empty() {
-            bail!("prompting/{reader}.toml: kinds must not be empty");
+            bail!("prompt/{reader}.toml: kinds must not be empty");
         }
         let mut seen_kinds = HashSet::new();
         for kind in &sheet.kinds {
             if kind.trim().is_empty() {
-                bail!("prompting/{reader}.toml: empty kind entry");
+                bail!("prompt/{reader}.toml: empty kind entry");
             }
             if !seen_kinds.insert(kind.as_str()) {
-                bail!("prompting/{reader}.toml: duplicate kind {kind:?}");
+                bail!("prompt/{reader}.toml: duplicate kind {kind:?}");
             }
             if !vocab_ids.contains(kind.as_str()) {
-                bail!("prompting/{reader}.toml: unknown kind {kind:?} (not in kinds.toml)");
+                bail!("prompt/{reader}.toml: unknown kind {kind:?} (not in kinds.toml)");
             }
         }
         let mut local_answers = HashSet::new();
         for ans in &sheet.answers {
             if ans.model.trim().is_empty() {
-                bail!("prompting/{reader}.toml: answer has empty model");
+                bail!("prompt/{reader}.toml: answer has empty model");
             }
             if ans.access.trim().is_empty() {
-                bail!("prompting/{reader}.toml: answer has empty access");
+                bail!("prompt/{reader}.toml: answer has empty access");
             }
             if !local_answers.insert((ans.model.as_str(), ans.access.as_str())) {
                 bail!(
-                    "prompting/{reader}.toml: duplicate answer ({:?}, {:?})",
+                    "prompt/{reader}.toml: duplicate answer ({:?}, {:?})",
                     ans.model,
                     ans.access
                 );
@@ -240,7 +234,7 @@ pub fn validate(
                 let triple = (kind.as_str(), ans.model.as_str(), ans.access.as_str());
                 if let Some(other) = seen_answers.insert(triple, reader) {
                     bail!(
-                        "prompting/{reader}.toml and prompting/{other}.toml both answer for (kind={kind:?}, model={:?}, access={:?})",
+                        "prompt/{reader}.toml and prompt/{other}.toml both answer for (kind={kind:?}, model={:?}, access={:?})",
                         ans.model,
                         ans.access
                     );
@@ -250,61 +244,61 @@ pub fn validate(
         let mut seen_rules = HashSet::new();
         for (idx, rule) in sheet.rules.iter().enumerate() {
             if rule.id.trim().is_empty() {
-                bail!("prompting/{reader}.toml: rule #{idx} has empty id");
+                bail!("prompt/{reader}.toml: rule #{idx} has empty id");
             }
             if !seen_rules.insert(rule.id.as_str()) {
-                bail!("prompting/{reader}.toml: duplicate rule id {:?}", rule.id);
+                bail!("prompt/{reader}.toml: duplicate rule id {:?}", rule.id);
             }
             if rule.text.trim().is_empty() {
-                bail!("prompting/{reader}.toml: rule {:?} has empty text", rule.id);
+                bail!("prompt/{reader}.toml: rule {:?} has empty text", rule.id);
             }
             let chars = rule.text.chars().count();
             if chars > MAX_RULE_TEXT_CHARS {
                 bail!(
-                    "prompting/{reader}.toml: rule {:?} text has {chars} characters (max {MAX_RULE_TEXT_CHARS})",
+                    "prompt/{reader}.toml: rule {:?} text has {chars} characters (max {MAX_RULE_TEXT_CHARS})",
                     rule.id
                 );
             }
             if !is_https_url(&rule.source) {
                 bail!(
-                    "prompting/{reader}.toml: rule {:?} source must be an https address",
+                    "prompt/{reader}.toml: rule {:?} source must be an https address",
                     rule.id
                 );
             }
         }
         if sheet.limits.prompt_chars == Some(0) {
-            bail!("prompting/{reader}.toml: limits.prompt_chars must be > 0");
+            bail!("prompt/{reader}.toml: limits.prompt_chars must be > 0");
         }
         if let Some(aspects) = &sheet.limits.aspects {
             for aspect in aspects {
                 if aspect.trim().is_empty() {
-                    bail!("prompting/{reader}.toml: limits.aspects holds an empty entry");
+                    bail!("prompt/{reader}.toml: limits.aspects holds an empty entry");
                 }
             }
         }
         if let Some(media_types) = &sheet.limits.media_types {
             for mt in media_types {
                 if mt.trim().is_empty() {
-                    bail!("prompting/{reader}.toml: limits.media_types holds an empty entry");
+                    bail!("prompt/{reader}.toml: limits.media_types holds an empty entry");
                 }
             }
         }
         match &sheet.limits.seconds {
             Some(SecondsLimit::Max(0)) => {
-                bail!("prompting/{reader}.toml: limits.seconds must be > 0");
+                bail!("prompt/{reader}.toml: limits.seconds must be > 0");
             }
             Some(SecondsLimit::Allowed(vals)) if vals.is_empty() || vals.contains(&0) => {
-                bail!("prompting/{reader}.toml: limits.seconds list must be non-empty and > 0");
+                bail!("prompt/{reader}.toml: limits.seconds list must be non-empty and > 0");
             }
             _ => {}
         }
         let mut seen_cannot = HashSet::new();
         for item in &sheet.cannot {
             if item.trim().is_empty() {
-                bail!("prompting/{reader}.toml: cannot holds an empty entry");
+                bail!("prompt/{reader}.toml: cannot holds an empty entry");
             }
             if !seen_cannot.insert(item.as_str()) {
-                bail!("prompting/{reader}.toml: duplicate cannot entry {item:?}");
+                bail!("prompt/{reader}.toml: duplicate cannot entry {item:?}");
             }
         }
     }

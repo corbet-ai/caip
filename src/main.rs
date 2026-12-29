@@ -53,11 +53,10 @@ enum Command {
 fn check(dir: &Path) -> Result<String> {
     // `load_profiles` allows a directory without a vocabulary; a check does not.
     let profiles = caip::profile::load_profiles_strict_with_vocab(dir)?;
-    // A missing prompting directory means no sheets and is valid.
-    let sheets =
-        caip::prompting::load_sheets_strict(&dir.join("prompting"), &profiles.kinds_vocab)?;
+    // A missing prompt directory means no sheets and is valid.
+    let sheets = caip::prompt::load_sheets_strict(&dir.join("prompt"), &profiles.kinds_vocab)?;
     Ok(format!(
-        "ok: {} kinds, {} kind profiles, {} accounts, {} prompting sheets",
+        "ok: {} kinds, {} kind profiles, {} accounts, {} prompt sheets",
         profiles.kinds_vocab.len(),
         profiles.kinds.len(),
         profiles.order.account_order.len(),
