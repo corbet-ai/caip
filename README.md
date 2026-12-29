@@ -7,9 +7,10 @@ declared account order.
 ## Data layout
 
 ```
-data/order.toml        declared account order
-data/kinds.toml        the kind vocabulary (one [[kind]] table per kind)
-data/kinds/<kind>.toml  per-kind tier ladder and candidate settings
+data/order.toml              declared account order
+data/kinds.toml              the kind vocabulary (one [[kind]] table per kind)
+data/kinds/<kind>.toml       per-kind tier ladder and candidate settings
+data/prompting/<reader>.toml per-reader prompting sheets (optional directory)
 ```
 
 `caip check` owns these files and refuses every field it does not know. The

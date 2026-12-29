@@ -1,0 +1,45 @@
+schema = 1
+reader = "gemini-4-neon-low"
+read = "2026-12-29"
+kinds = ["text-generation"]
+answers = [{ model = "gemini-4-neon-low", access = "agy-cli" }]
+
+[[rules]]
+id = "skip-visible-cot"
+text = "Do not ask the model to print step-by-step plans or reasoning; it thinks internally, and a brief cue like 'Think very hard before answering' helps on hard problems."
+source = "https://aistudio.google.com/docs/prompting-strategies#enhancing-reasoning-and-planning"
+
+[[rules]]
+id = "no-raw-json-tool-calls"
+text = "Do not instruct the model in text to emit custom raw-JSON tool calls when no tools are declared, as that can fail with a malformed function call."
+source = "https://aistudio.google.com/docs/whats-new-gemini-4-neon#migrate-from-gemini-3"
+
+[[rules]]
+id = "separate-pre-tool-instructions"
+text = "Separate inline instructions with blank lines and avoid putting unstructured prose directly before tool calls."
+source = "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon"
+
+[[rules]]
+id = "no-fixed-length-targets"
+text = "Do not set a number of words for a very long output, because the model does not follow such a target."
+source = "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-4-neon"
+
+[[rules]]
+id = "few-shot-consistent-format"
+text = "Include a few varied examples with identical tags, spacing, and separators to show the target format without overfitting."
+source = "https://aistudio.google.com/docs/prompting-strategies#few-shot"
+
+[[rules]]
+id = "supply-needed-context"
+text = "Provide the reference facts, constraints, and task details inside the prompt instead of assuming the model already knows them."
+source = "https://aistudio.google.com/docs/prompting-strategies#context"
+
+[[rules]]
+id = "decompose-complex-tasks"
+text = "Split complex multi-step work into separate chained or parallel prompts rather than packing every instruction into one request."
+source = "https://aistudio.google.com/docs/prompting-strategies#prompt-components"
+
+[[rules]]
+id = "think-less-for-long-outputs"
+text = "For lengthy outputs, tell the model to keep its reasoning brief so thinking tokens do not consume the output budget."
+source = "https://aistudio.google.com/docs/thinking#best-practices"

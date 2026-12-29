@@ -1,0 +1,59 @@
+schema = 1
+reader = "claude-haiku-5-5"
+read = "2026-12-29"
+kinds = ["text-generation"]
+
+[[rules]]
+id = "no-reasoning-in-output"
+text = "Never ask the model to write its internal thinking or reasoning in the reply, because safety classifiers can refuse the request."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals"
+
+[[rules]]
+id = "date-and-targeted-search-nudge"
+text = "When search tools are enabled, include today's date and nudge searches for changing facts rather than issuing a blanket search-everything rule."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#accurate-search-results"
+
+[[rules]]
+id = "prevent-early-stopping"
+text = "In long agent prompts, tell the model to finish every requested item before stopping and to avoid unrequested extra work."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#prevent-early-stopping-in-long-agent-prompts"
+
+[[rules]]
+id = "require-code-verification"
+text = "Instruct coding agents to run real tests, builds, or type-checks before reporting a change done, or state which check could not run."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#tell-coding-agents-to-verify-their-changes"
+
+[[rules]]
+id = "reinforce-system-rules"
+text = "For persistent rules or personas, state in the system prompt that they hold for the whole conversation even when a user pushes back."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#keep-chatbots-to-their-system-prompt"
+
+[[rules]]
+id = "use-xml-tags"
+text = "Wrap distinct prompt sections such as instructions, context, and inputs in consistent, descriptive XML tags."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags"
+
+[[rules]]
+id = "include-diverse-examples"
+text = "Provide 3 to 5 relevant, varied examples wrapped in <example> tags to anchor tone, format, and edge cases."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+
+[[rules]]
+id = "positive-format-framing"
+text = "Tell the model what format to produce instead of what to avoid, and match your prompt's formatting style to the desired output."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#control-the-format-of-responses"
+
+[[rules]]
+id = "explain-rule-motivation"
+text = "Explain the reason behind important constraints so the model can generalize the rule accurately to edge cases."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance"
+
+[[rules]]
+id = "long-context-first-quote-first"
+text = "Place large documents near the top of the prompt above your query, and ask the model to quote relevant passages before answering."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting"
+
+[[rules]]
+id = "plain-text-over-latex"
+text = "Explicitly request plain-text math notation if you do not want LaTeX, because current Claude models default to LaTeX."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#latex-output"

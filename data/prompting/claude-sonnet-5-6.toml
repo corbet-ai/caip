@@ -1,0 +1,64 @@
+schema = 1
+reader = "claude-sonnet-5-6"
+read = "2026-12-29"
+kinds = ["text-generation"]
+
+[[rules]]
+id = "no-reasoning-in-output"
+text = "Remove any instruction asking the model to print its reasoning in the reply, because that can trigger a safeguard refusal."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#safeguard-refusals"
+
+[[rules]]
+id = "check-strict-format-rules"
+text = "Review strict formatting prohibitions carefully, because Sonnet 5.6 obeys them literally and may drop lists or structure you still want."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#formatting-instructions"
+
+[[rules]]
+id = "scope-questions-and-edits"
+text = "State clearly when to pick sensible defaults versus stop to ask, and tell the model to suggest rather than make unrequested changes."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#questions-and-changes"
+
+[[rules]]
+id = "reinforce-system-rules"
+text = "Put fixed format or persona rules in the system prompt, state they hold all conversation, and wrap free-form user text in JSON."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#keep-system-prompt-rules"
+
+[[rules]]
+id = "cap-web-research-loops"
+text = "On research tasks, tell the model to run only a few searches at a time and answer once each part has a solid source."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#long-web-research"
+
+[[rules]]
+id = "request-complete-reports"
+text = "Tell the model to report every change, failure, assumption, and untested item while leaving out routine steps."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#final-reports"
+
+[[rules]]
+id = "request-progress-updates"
+text = "Ask for a short plan before the first tool call and brief updates at major transitions if you want live visibility."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#user-facing-progress-updates"
+
+[[rules]]
+id = "protect-citations-from-markup-bans"
+text = "When citations are enabled, avoid blanket bans on tags or markup, or clarify that citations must still be emitted."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#citations"
+
+[[rules]]
+id = "use-xml-tags"
+text = "Wrap distinct prompt sections such as instructions, context, and inputs in consistent, descriptive XML tags."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags"
+
+[[rules]]
+id = "include-diverse-examples"
+text = "Provide 3 to 5 relevant, varied examples wrapped in <example> tags to anchor tone, format, and edge cases."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+
+[[rules]]
+id = "positive-format-framing"
+text = "Tell the model what format to produce instead of what to avoid, and match your prompt's formatting style to the desired output."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#control-the-format-of-responses"
+
+[[rules]]
+id = "long-context-first-quote-first"
+text = "Place large documents near the top of the prompt above your query, and ask the model to quote relevant passages before answering."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting"

@@ -1,0 +1,67 @@
+schema = 1
+reader = "gemini-nano-banana-3"
+read = "2026-12-29"
+kinds = ["text-to-image", "image-text-to-image"]
+answers = [{ model = "gemini-4-neon-low", access = "agy-picture" }]
+# Asked through agy, which passes on words and pictures only and has given JPEG every time so far.
+cannot = ["seed", "mask", "transparent"]
+
+[limits]
+inputs = 14
+aspects = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"]
+media_types = ["image/jpeg"]
+
+[[rules]]
+id = "positive-wording"
+text = "Describe what should appear in the frame rather than listing exclusions with 'no' or 'without'."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
+
+[[rules]]
+id = "explicit-image-request"
+text = "Ask plainly for an image to be generated so the model does not reply with text alone."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
+
+[[rules]]
+id = "state-aspect-in-text"
+text = "Name the desired aspect ratio in your prompt text, including unlisted ratios between 1:8 and 8:1, or text-to-image falls back to 16:9."
+source = "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
+
+[[rules]]
+id = "camera-and-lighting-first"
+text = "Open the brief with framing, lens, and lighting cues before describing the rest of the scene."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
+
+[[rules]]
+id = "back-to-front-order"
+text = "Build multi-part scenes step by step from the background through the midground to the foreground subjects."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
+
+[[rules]]
+id = "state-purpose-and-specifics"
+text = "State what the picture is for and replace generic labels with concrete details of materials, shapes, and setting."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
+
+[[rules]]
+id = "hex-colors-and-fonts"
+text = "Write exact #RRGGBB hex codes for key colors and name specific target fonts when you want styled lettering."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
+
+[[rules]]
+id = "draft-text-first"
+text = "Finalize the exact copy before asking the model to render that text inside an image."
+source = "https://aistudio.google.com/docs/image-generation#limitations"
+
+[[rules]]
+id = "label-reference-images"
+text = "Assign each input image a clear role using 1-based references such as image 1 and image 2."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
+
+[[rules]]
+id = "character-and-object-caps"
+text = "Keep reference workflows within at most 4 characters for likeness consistency and 10 objects for high fidelity."
+source = "https://aistudio.google.com/docs/image-generation#limitations"
+
+[[rules]]
+id = "iterative-keep-clauses"
+text = "To change an input picture, give short orders and name every element that must stay unchanged."
+source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"

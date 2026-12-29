@@ -9,13 +9,23 @@ fn repo_kinds_vocab_validates() {
     let vocab = load_kinds_vocab(&root.join("data/kinds.toml"))
         .expect("data/kinds.toml must parse and validate");
 
-    // 57 entries in the moved file: 47 origin = "huggingface", 10 origin = "ours".
-    assert_eq!(vocab.len(), 57);
+    // 58 entries: 47 origin = "huggingface", 11 origin = "ours" (includes text-to-music).
+    assert_eq!(vocab.len(), 58);
     assert_eq!(
         vocab.iter().filter(|k| k.origin == "huggingface").count(),
         47
     );
-    assert_eq!(vocab.iter().filter(|k| k.origin == "ours").count(), 10);
+    assert_eq!(vocab.iter().filter(|k| k.origin == "ours").count(), 11);
+
+    let music = vocab
+        .iter()
+        .find(|k| k.id == "text-to-music")
+        .expect("text-to-music kind must be present");
+    assert_eq!(music.shape, "generate");
+    assert_eq!(music.modalities_in, ["text"]);
+    assert_eq!(music.modalities_out, ["audio"]);
+    assert_eq!(music.origin, "ours");
+    assert!(music.why.as_deref().is_some_and(|w| !w.trim().is_empty()));
 
     let vocab_ids: HashSet<&str> = vocab.iter().map(|k| k.id.as_str()).collect();
     assert_eq!(vocab_ids.len(), vocab.len(), "kind ids must be unique");

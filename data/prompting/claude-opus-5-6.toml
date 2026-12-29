@@ -1,0 +1,64 @@
+schema = 1
+reader = "claude-opus-5-6"
+read = "2026-12-29"
+kinds = ["text-generation"]
+
+[[rules]]
+id = "no-reasoning-in-output"
+text = "Never ask the model to print its internal reasoning in the response text, because that can trigger a safeguard refusal."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#safeguard-refusals"
+
+[[rules]]
+id = "ask-for-full-detail"
+text = "For thorough written deliverables such as reviews, tell the model not to set a length target and never to omit points for brevity."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#full-detail-in-written-work"
+
+[[rules]]
+id = "aim-under-strict-word-limits"
+text = "When a strict word or character cap applies, tell the model to aim for about 70% of the limit because it tends to run slightly over."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#word-limits"
+
+[[rules]]
+id = "work-out-calculations"
+text = "When asking for a bare number, tell the model to work out the calculation step by step in its thinking or with a tool first."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#quick-calculations"
+
+[[rules]]
+id = "keep-research-narrow"
+text = "On non-coding research tasks with search or document tools, tell the model to use narrow queries and print only the few lines it needs."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#keep-research-focused"
+
+[[rules]]
+id = "request-plan-before-tools"
+text = "In agentic coding, ask the model to state a short plan before its first tool call and give brief updates at major transitions."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#user-facing-progress-updates"
+
+[[rules]]
+id = "reduce-excess-check-ins"
+text = "In autonomous agent tasks, specify which minor side effects should be reported rather than pausing for permission."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#unnecessary-check-ins"
+
+[[rules]]
+id = "remove-terse-grammar-rules"
+text = "Remove outdated brevity rules that tell the model to drop grammar, because Opus 5.6 writes more clearly without them."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#writing-style"
+
+[[rules]]
+id = "state-human-time-estimates"
+text = "When asking for time estimates, say explicitly if people will do the work, because Opus 5.6 assumes by default that it will."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#time-estimates"
+
+[[rules]]
+id = "use-xml-tags"
+text = "Wrap distinct prompt sections such as instructions, context, and inputs in consistent, descriptive XML tags."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags"
+
+[[rules]]
+id = "include-diverse-examples"
+text = "Provide 3 to 5 relevant, varied examples wrapped in <example> tags to anchor tone, format, and edge cases."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+
+[[rules]]
+id = "positive-format-framing"
+text = "Tell the model what format to produce instead of what to avoid, and match your prompt's formatting style to the desired output."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#control-the-format-of-responses"

@@ -1,0 +1,25 @@
+# Invented example prompting sheet for tests only.
+schema = 1
+reader = "example-image-1"
+read = "2026-12-29"
+kinds = ["text-to-image", "image-text-to-image"]
+answers = [
+    { model = "example-driver-1", access = "example-cli" },
+]
+cannot = ["seed", "transparent"]
+
+[[rules]]
+id = "describe-scene"
+text = "Describe the subject, framing, and light in one short paragraph."
+source = "https://example.invalid/docs/example-image-1/prompting"
+
+[[rules]]
+id = "name-text-verbatim"
+text = "Put any words that should appear inside quotation marks."
+source = "https://example.invalid/docs/example-image-1/text"
+
+[limits]
+prompt_chars = 2000
+inputs = 3
+aspects = ["1:1", "16:9", "9:16"]
+media_types = ["image/png", "image/webp"]

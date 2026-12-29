@@ -203,7 +203,7 @@ fn profiles_in(dir: &Path, strict: bool, require_vocab: bool) -> Result<Profiles
 }
 
 /// Whether `text` is a calendar day written `YYYY-MM-DD`.
-fn is_day(text: &str) -> bool {
+pub(crate) fn is_day(text: &str) -> bool {
     text.len() == 10
         && text
             .parse::<toml::value::Datetime>()

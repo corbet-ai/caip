@@ -468,3 +468,12 @@ modalities_in = ["text"]
 modalities_out = ["structured"]
 origin = "ours"
 why = "Checking claims, artifacts, or outputs against explicit acceptance criteria to emit evidence-backed pass/fail verdicts is not a Hugging Face task."
+
+[[kind]]
+id = "text-to-music"
+label = "Text-to-Music"
+shape = "generate"
+modalities_in = ["text"]
+modalities_out = ["audio"]
+origin = "ours"
+why = "Music from words has wishes of its own, such as length, tempo and lyrics, which text-to-speech has not."
