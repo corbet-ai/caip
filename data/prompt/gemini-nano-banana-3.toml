@@ -6,9 +6,13 @@ answers = [{ model = "gemini-4-neon-low", access = "agy-picture" }]
 # Asked through agy, which passes on words and pictures only and has given JPEG every time so far.
 cannot = ["seed", "mask", "transparent"]
 
+# Shapes and inputs are those of agy's tool `generate_image`, as agy 1.6.4 describes it. The model
+# itself takes fourteen shapes and fourteen inputs, but not by this way: 4:5 asked for came as 3:4.
+# Sizes are those of the pictures that came back; one shape has always had one size.
 [limits]
-inputs = 14
-aspects = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"]
+inputs = 3
+aspects = ["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9"]
+sizes = { "3:4" = "864x1152", "16:9" = "1344x756" }
 media_types = ["image/jpeg"]
 
 [[rules]]
@@ -20,11 +24,6 @@ source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemi
 id = "explicit-image-request"
 text = "Ask plainly for an image to be generated so the model does not reply with text alone."
 source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
-
-[[rules]]
-id = "state-aspect-in-text"
-text = "Name the desired aspect ratio in your prompt text, including unlisted ratios between 1:8 and 8:1, or text-to-image falls back to 16:9."
-source = "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
 
 [[rules]]
 id = "camera-and-lighting-first"
@@ -55,11 +54,6 @@ source = "https://aistudio.google.com/docs/image-generation#limitations"
 id = "label-reference-images"
 text = "Assign each input image a clear role using 1-based references such as image 1 and image 2."
 source = "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices"
-
-[[rules]]
-id = "character-and-object-caps"
-text = "Keep reference workflows within at most 4 characters for likeness consistency and 10 objects for high fidelity."
-source = "https://aistudio.google.com/docs/image-generation#limitations"
 
 [[rules]]
 id = "iterative-keep-clauses"

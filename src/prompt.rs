@@ -49,6 +49,10 @@ pub struct PromptLimits {
     pub inputs: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aspects: Option<Vec<String>>,
+    /// The pixels of a finished picture for each shape, `width x height` such as `1344x756`. Only
+    /// shapes whose size has been seen stand here, so a missing one means "not known".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sizes: Option<BTreeMap<String, String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub media_types: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -61,6 +65,7 @@ impl PromptLimits {
         self.prompt_chars.is_none()
             && self.inputs.is_none()
             && self.aspects.is_none()
+            && self.sizes.is_none()
             && self.media_types.is_none()
             && self.seconds.is_none()
     }
@@ -96,6 +101,20 @@ struct SheetFile {
     limits: PromptLimits,
     #[serde(default)]
     cannot: Vec<String>,
+}
+
+/// Two whole numbers above zero with `between` in the middle: `16:9`, `1344x756`.
+fn pair(text: &str, between: char) -> Option<(u32, u32)> {
+    let (a, b) = text.split_once(between)?;
+    let (a, b) = (a.parse().ok()?, b.parse().ok()?);
+    (a > 0 && b > 0).then_some((a, b))
+}
+
+impl PromptLimits {
+    /// The size known for `aspect`, in pixels: width, height.
+    pub fn size_of(&self, aspect: &str) -> Option<(u32, u32)> {
+        pair(self.sizes.as_ref()?.get(aspect)?, 'x')
+    }
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -274,6 +293,27 @@ pub fn validate(sheets: &BTreeMap<String, PromptSheet>, kinds_vocab: &[KindEntry
                 if aspect.trim().is_empty() {
                     bail!("prompt/{reader}.toml: limits.aspects holds an empty entry");
                 }
+            }
+        }
+        for (aspect, size) in sheet.limits.sizes.iter().flatten() {
+            // An order is weighed against these numbers, so a slip of the pen must not get in:
+            // the shape has to be one the reader makes, and the size has to have that shape.
+            let listed = |all: &Vec<String>| all.contains(aspect);
+            if !sheet.limits.aspects.as_ref().is_some_and(listed) {
+                bail!(
+                    "prompt/{reader}.toml: limits.sizes names {aspect:?}, limits.aspects does not"
+                );
+            }
+            let fits = pair(aspect, ':')
+                .zip(pair(size, 'x'))
+                .is_some_and(|((x, y), (w, h))| {
+                    let shape = f64::from(x) / f64::from(y);
+                    (f64::from(w) / f64::from(h) - shape).abs() <= shape * 0.01
+                });
+            if !fits {
+                bail!(
+                    "prompt/{reader}.toml: limits.sizes: {size:?} is not a size of shape {aspect:?}"
+                );
             }
         }
         if let Some(media_types) = &sheet.limits.media_types {

@@ -312,6 +312,14 @@ fn accepts_empty_answers_and_both_seconds_forms_refusing_zero_or_empty() {
         "[limits]\nseconds = []\n",
         "[limits]\nseconds = [4, 0]\n",
         "[limits]\nprompt_chars = 0\n",
+        // A size without its shape, of a shape the reader does not make, of another shape than it
+        // stands for, and three that are no size at all.
+        "[limits]\nsizes = { \"3:4\" = \"864x1152\" }\n",
+        "[limits]\naspects = [\"1:1\"]\nsizes = { \"3:4\" = \"864x1152\" }\n",
+        "[limits]\naspects = [\"4:5\"]\nsizes = { \"4:5\" = \"864x1152\" }\n",
+        "[limits]\naspects = [\"3:4\"]\nsizes = { \"3:4\" = \"864\" }\n",
+        "[limits]\naspects = [\"3:4\"]\nsizes = { \"3:4\" = \"0x0\" }\n",
+        "[limits]\naspects = [\"3:4\"]\nsizes = { \"3:4\" = \"\" }\n",
     ] {
         let dir = tempfile::tempdir().expect("tempdir");
         std::fs::write(
@@ -324,6 +332,27 @@ fn accepts_empty_answers_and_both_seconds_forms_refusing_zero_or_empty() {
         .expect("write");
         assert!(load_sheets_strict(dir.path(), &v).is_err(), "{bad_limits}");
     }
+}
+
+#[test]
+fn a_size_is_known_only_for_the_shapes_that_name_one() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    std::fs::write(
+        dir.path().join("example-r.toml"),
+        format!(
+            "{}\n[limits]\naspects = [\"1:1\", \"3:4\", \"16:9\"]\nsizes = {{ \"3:4\" = \"864x1152\", \"16:9\" = \"1344x756\" }}\n",
+            minimal_sheet("example-r", "\"text-to-image\"", "", "")
+        ),
+    )
+    .expect("write");
+    let sheets = load_sheets_strict(dir.path(), &vocab()).expect("valid");
+    let limits = &sheets.get("example-r").expect("sheet").limits;
+    assert_eq!(limits.size_of("3:4"), Some((864, 1152)));
+    assert_eq!(limits.size_of("16:9"), Some((1344, 756)));
+    assert_eq!(limits.size_of("1:1"), None);
+    assert_eq!(limits.size_of("4:5"), None);
+    let json = serde_json::to_value(limits).expect("json");
+    assert_eq!(json["sizes"]["3:4"], "864x1152");
 }
 
 #[test]
@@ -354,7 +383,7 @@ fn omitted_cannot_and_limits_fields_never_serialize_as_null() {
     let json = serde_json::to_value(sheets.get("example-r").expect("sheet")).expect("json");
     let limits = json["limits"].as_object().expect("limits object");
     assert_eq!(limits.get("prompt_chars"), Some(&serde_json::json!(500)));
-    for absent in ["inputs", "aspects", "media_types", "seconds"] {
+    for absent in ["inputs", "aspects", "sizes", "media_types", "seconds"] {
         assert!(!limits.contains_key(absent), "unexpected {absent}");
     }
     assert!(!json.to_string().contains("null"));
