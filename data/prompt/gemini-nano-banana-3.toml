@@ -8,11 +8,12 @@ cannot = ["seed", "mask", "transparent"]
 
 # Shapes and inputs are those of agy's tool `generate_image`, as agy 1.6.4 describes it. The model
 # itself takes fourteen shapes and fourteen inputs, but not by this way: 4:5 asked for came as 3:4.
-# Sizes are those of the pictures that came back; one shape has always had one size.
+# Sizes are those of the pictures that came back; one shape has always had one size. The three shapes
+# without one have not been asked for yet.
 [limits]
 inputs = 3
 aspects = ["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9"]
-sizes = { "3:4" = "864x1152", "16:9" = "1344x756" }
+sizes = { "1:1" = "1024x1024", "3:2" = "1248x832", "3:4" = "864x1152", "16:9" = "1344x756" }
 media_types = ["image/jpeg"]
 
 [[rules]]
