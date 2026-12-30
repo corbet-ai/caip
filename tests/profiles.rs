@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use caip::{account_rank, load_profiles};
+use caip::{account_rank, load_kinds_vocab, load_profiles};
 
 #[test]
 fn an_account_ranks_where_the_order_names_it() {
@@ -135,20 +135,24 @@ fn a_kind_profile_that_is_not_utf8_is_named() {
 }
 
 #[test]
-fn a_folder_without_kinds_of_its_own_goes_by_the_built_in_ones() {
+fn a_folder_adds_its_own_kinds_to_the_built_in_ones() {
     let (_dir, root) = fixture_dir();
-    std::fs::remove_file(root.join("kinds.toml")).unwrap();
+    let built_in = caip::built_in_kinds().unwrap();
+    let own = root.join("kinds.toml");
     write_profile(&root, "act.toml", &kind_toml("act", "fast", TIER_FAST));
-    let profiles = load_profiles(&root).unwrap();
-    assert_eq!(profiles.kinds_vocab, caip::built_in_kinds().unwrap());
+    let kinds = load_profiles(&root).unwrap().kinds_vocab;
+    assert_eq!(kinds[..built_in.len()], built_in);
+    assert_eq!(kinds[built_in.len()..], load_kinds_vocab(&own).unwrap());
 
-    write_profile(
-        &root,
-        "kind-x.toml",
-        &kind_toml("kind-x", "fast", TIER_FAST),
-    );
-    let error = load_profiles(&root).unwrap_err().to_string();
-    assert!(error.contains("not among the kinds of work"), "{error}");
+    // What the folder says of a built-in kind goes before the built-in words.
+    std::fs::write(&own, VOCAB_ONE.replace("kind-x", "act")).unwrap();
+    let kinds = load_profiles(&root).unwrap().kinds_vocab;
+    assert_eq!(kinds.len(), built_in.len());
+    let act = kinds.iter().find(|kind| kind.id == "act").unwrap();
+    assert_eq!(act.label, "Kind X");
+
+    std::fs::remove_file(&own).unwrap();
+    assert_eq!(load_profiles(&root).unwrap().kinds_vocab, built_in);
 }
 
 #[cfg(unix)]

@@ -170,9 +170,7 @@ const BUILT_IN: &[(&str, &str)] = &[
     ),
 ];
 
-/// The sheets of this repository, for a program that brings them along. They speak of the
-/// built-in kinds of work. A folder with kinds of its own may know fewer of them, and that makes
-/// no sheet wrong: nobody asks for the others there.
+/// The sheets of this repository, for a program that brings them along.
 pub fn built_in_sheets() -> Result<BTreeMap<String, PromptSheet>> {
     let mut out = BTreeMap::new();
     for (reader, text) in BUILT_IN {

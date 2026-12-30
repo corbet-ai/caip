@@ -19,7 +19,7 @@ examples stand in [`cai`](https://git.corbet.ch/corbet-ai/cai), below `examples/
 ```
 order.toml                   declared account order
 kinds/<kind>.toml            per-kind tier ladder and candidate settings
-kinds.toml                   the kinds of work, where the built-in ones are not enough
+kinds.toml                   further kinds of work, added to the built-in ones
 prompt/<reader>.toml         prompt sheets, instead of the built-in ones
 ```
 

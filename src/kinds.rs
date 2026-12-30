@@ -50,20 +50,29 @@ pub fn load_kinds_vocab(path: &Path) -> Result<Vec<KindEntry>> {
     kinds_vocab(path, false)
 }
 
-/// The kinds of work a folder of profiles goes by: those of its `kinds.toml`, or else the
-/// built-in ones.
+/// The kinds of work a folder of profiles goes by: the built-in ones, and those its `kinds.toml`
+/// adds. What it says of a built-in kind goes before the built-in words.
 pub fn load_kinds(profiles: &Path) -> Result<Vec<KindEntry>> {
     kinds_of(profiles, false)
 }
 
 pub(crate) fn kinds_of(profiles: &Path, strict: bool) -> Result<Vec<KindEntry>> {
+    // The built-in ones always stay: the vendors' and the prompt sheets speak of them.
+    let mut kinds = built_in_kinds()?;
     let path = profiles.join("kinds.toml");
     // A link that leads nowhere is a mistake; it does not count as having no file.
     match std::fs::symlink_metadata(&path) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => built_in_kinds(),
-        Err(e) => Err(e).with_context(|| format!("cannot read {}", path.display())),
-        Ok(_) => kinds_vocab(&path, strict),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(kinds),
+        Err(e) => return Err(e).with_context(|| format!("cannot read {}", path.display())),
+        Ok(_) => {}
     }
+    for own in kinds_vocab(&path, strict)? {
+        match kinds.iter_mut().find(|kind| kind.id == own.id) {
+            Some(kind) => *kind = own,
+            None => kinds.push(own),
+        }
+    }
+    Ok(kinds)
 }
 
 fn kinds_vocab(path: &Path, strict: bool) -> Result<Vec<KindEntry>> {

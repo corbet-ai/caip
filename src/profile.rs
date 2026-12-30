@@ -174,8 +174,8 @@ fn kind_files(dir: &Path, strict: bool) -> Result<BTreeMap<String, KindProfile>>
 }
 
 /// Load `order.toml`, `kinds/` and `kinds.toml` from `dir`, then run the
-/// self-contained profile validation. A folder with no `kinds.toml` goes by the
-/// built-in kinds of work.
+/// self-contained profile validation. The kinds of work are the built-in ones and
+/// those that `kinds.toml` adds, where there is one.
 pub fn load_profiles(dir: &Path) -> Result<Profiles> {
     profiles_in(dir, false)
 }
