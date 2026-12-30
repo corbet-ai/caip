@@ -13,8 +13,8 @@ report = ["dep:caiu"]
 
 [dependencies]
 anyhow = "1.0.105"
-caiu = { version = "0.2.1", git = "https://git.corbet.ch/corbet-ai/caiu.git", rev = "42dff69635d71d6db1b30825998c8a1af4fb44d1", optional = true }
-caiv = { version = "0.2.0", git = "https://git.corbet.ch/corbet-ai/caiv.git", rev = "17c5ea12dc22c36634ebfc5e8e3cfaaa3ebd1cab", default-features = false }
+caiu = { version = "0.3.0", git = "https://git.corbet.ch/corbet-ai/caiu.git", rev = "1306305556f4bf3d703778cabb508022a7fdbefd", optional = true }
+caiv = { version = "0.2.0", git = "https://git.corbet.ch/corbet-ai/caiv.git", rev = "eae26ac5854724e6b68eabb9ce81df354ebdafe7", default-features = false }
 clap = { version = "4.6.10", features = ["derive"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
