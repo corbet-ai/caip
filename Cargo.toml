@@ -1,6 +1,6 @@
 [package]
 name = "caip"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 description = "Profiles for cai: model-work kind vocabulary, tier ladders, and proven settings"
 license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"

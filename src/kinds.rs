@@ -21,16 +21,35 @@ pub const ALLOWED_MODALITIES: &[&str] = &[
     "action",
 ];
 
+/// Of the modalities these cannot be said in words: they come and go as files.
+const MEDIA: [&str; 4] = ["image", "audio", "video", "3d"];
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KindEntry {
     pub id: String,
     pub label: String,
     pub shape: String,
+    /// What it cannot do without comes first ([`KindEntry::works_on`]).
     pub modalities_in: Vec<String>,
     pub modalities_out: Vec<String>,
     pub origin: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
+}
+
+impl KindEntry {
+    /// The medium that an order of this kind has to bring along besides its words: the first of
+    /// `modalities_in`. A kind that can do with words alone names `text` first.
+    pub fn works_on(&self) -> Option<&str> {
+        let first = self.modalities_in.first()?.as_str();
+        MEDIA.contains(&first).then_some(first)
+    }
+
+    /// Whether all it makes comes as files, so that nothing said in words can be the work.
+    pub fn makes_only_media(&self) -> bool {
+        let mut made = self.modalities_out.iter();
+        !self.modalities_out.is_empty() && made.all(|m| MEDIA.contains(&m.as_str()))
+    }
 }
 
 #[derive(Debug, Deserialize)]

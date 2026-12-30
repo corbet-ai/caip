@@ -42,6 +42,30 @@ fn the_built_in_kinds_are_those_of_the_repository() {
 }
 
 #[test]
+fn a_kind_says_what_it_works_on_and_whether_words_can_be_its_answer() {
+    let kinds = caip::built_in_kinds().unwrap();
+    for (id, works_on, only_media) in [
+        ("text-generation", None, false),
+        ("text-to-image", None, true),
+        ("unconditional-image-generation", None, true),
+        ("image-text-to-image", Some("image"), true),
+        ("image-text-to-text", Some("image"), false),
+        ("automatic-speech-recognition", Some("audio"), false),
+        // A table can be written into the brief.
+        ("table-question-answering", None, false),
+        // These take a picture and can do without.
+        ("structured-extraction", None, false),
+        ("any-to-any", None, false),
+        // It looks at the screen by itself.
+        ("computer-use", None, false),
+    ] {
+        let kind = kinds.iter().find(|k| k.id == id).expect(id);
+        assert_eq!(kind.works_on(), works_on, "{id}");
+        assert_eq!(kind.makes_only_media(), only_media, "{id}");
+    }
+}
+
+#[test]
 fn filter_kinds_by_shape_selects_and_rejects() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let vocab = load_kinds_vocab(&root.join("data/kinds.toml")).unwrap();
