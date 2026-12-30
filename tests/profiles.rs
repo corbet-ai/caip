@@ -1,38 +1,14 @@
-use std::collections::HashSet;
 use std::path::Path;
 
 use caip::{account_rank, load_profiles};
 
 #[test]
-fn repo_profiles_load_and_validate() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let profiles = load_profiles(&root.join("data")).expect("data/ profiles must load");
-
-    assert_eq!(profiles.kinds.len(), 5);
-
-    let vocab_ids: HashSet<&str> = profiles.kinds_vocab.iter().map(|k| k.id.as_str()).collect();
-    for kind_id in profiles.kinds.keys() {
-        assert!(
-            vocab_ids.contains(kind_id.as_str()),
-            "profile kind {kind_id:?} not in kinds.toml vocabulary"
-        );
-    }
-    for expected in [
-        "act",
-        "agentic-coding",
-        "closed-set-decision",
-        "code-review",
-        "planning",
-    ] {
-        assert!(
-            profiles.kinds.contains_key(expected),
-            "missing profile {expected}"
-        );
-    }
-
-    let first = &profiles.order.account_order[0];
-    assert_eq!(account_rank(&profiles.order, first), Some(0));
-    assert_eq!(account_rank(&profiles.order, "acc-absent"), None);
+fn an_account_ranks_where_the_order_names_it() {
+    let (_dir, root) = fixture_dir();
+    std::fs::write(root.join("order.toml"), "account_order = [\"a\", \"b\"]\n").unwrap();
+    let order = load_profiles(&root).unwrap().order;
+    let ranks = ["a", "b", "c"].map(|account| account_rank(&order, account));
+    assert_eq!(ranks, [Some(0), Some(1), None]);
 }
 
 const VOCAB_ONE: &str = r#"
@@ -79,7 +55,7 @@ fn rejects_profile_kind_missing_from_vocab() {
 
     let err = load_profiles(&root).unwrap_err();
     assert!(
-        err.to_string().contains("not declared in p/kinds.toml"),
+        err.to_string().contains("not among the kinds of work"),
         "{err}"
     );
 }
@@ -156,6 +132,23 @@ fn a_kind_profile_that_is_not_utf8_is_named() {
     std::fs::write(dir.path().join("broken.toml"), [0xff, 0xfe]).unwrap();
     let error = format!("{:#}", caip::load_kind_profiles(dir.path()).unwrap_err());
     assert!(error.contains("broken.toml"), "{error}");
+}
+
+#[test]
+fn a_folder_without_kinds_of_its_own_goes_by_the_built_in_ones() {
+    let (_dir, root) = fixture_dir();
+    std::fs::remove_file(root.join("kinds.toml")).unwrap();
+    write_profile(&root, "act.toml", &kind_toml("act", "fast", TIER_FAST));
+    let profiles = load_profiles(&root).unwrap();
+    assert_eq!(profiles.kinds_vocab, caip::built_in_kinds().unwrap());
+
+    write_profile(
+        &root,
+        "kind-x.toml",
+        &kind_toml("kind-x", "fast", TIER_FAST),
+    );
+    let error = load_profiles(&root).unwrap_err().to_string();
+    assert!(error.contains("not among the kinds of work"), "{error}");
 }
 
 #[cfg(unix)]

@@ -11,11 +11,14 @@ fn caip(args: &[&str], dir: &Path) -> Output {
 }
 
 fn data() -> &'static Path {
-    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/data"))
+    Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/profiles"
+    ))
 }
 
 #[test]
-fn the_shipped_data_checks_and_lists() {
+fn a_folder_of_profiles_checks_and_lists_by_the_built_in_kinds() {
     assert!(caip(&["check"], data()).status.success());
 
     let out = caip(&["kinds", "--shape", "act", "--json"], data());
@@ -44,13 +47,15 @@ fn a_missing_file_is_2_and_bad_data_or_an_unknown_shape_is_1() {
     assert!(out.stdout.is_empty());
 }
 
-/// A copy of the shipped data that `check` accepts.
+/// A copy of the profiles with a `kinds.toml` of its own, which `check` accepts.
 fn copy_of_data() -> tempfile::TempDir {
     let dir = tempfile::tempdir().expect("temp dir");
     std::fs::create_dir(dir.path().join("kinds")).expect("mkdir");
-    for name in ["order.toml", "kinds.toml", "kinds/act.toml"] {
+    for name in ["order.toml", "kinds/act.toml"] {
         std::fs::copy(data().join(name), dir.path().join(name)).expect("copy");
     }
+    let kinds = concat!(env!("CARGO_MANIFEST_DIR"), "/data/kinds.toml");
+    std::fs::copy(kinds, dir.path().join("kinds.toml")).expect("copy");
     assert!(caip(&["check"], dir.path()).status.success());
     dir
 }

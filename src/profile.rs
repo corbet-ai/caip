@@ -11,7 +11,7 @@ use std::path::Path;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use crate::kinds::{KindEntry, kinds_vocab};
+use crate::kinds::{KindEntry, built_in_kinds, kinds_of};
 
 fn default_unmeasured() -> String {
     "unmeasured".into()
@@ -21,7 +21,7 @@ fn default_declared_unmeasured() -> String {
     "declared, unmeasured".into()
 }
 
-/// Global declared account order (`p/order.toml`).
+/// Global declared account order (`order.toml`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProfileOrder {
     #[serde(default = "default_declared_unmeasured")]
@@ -68,7 +68,7 @@ pub struct TierProfile {
     pub candidates: Vec<ProfileCandidate>,
 }
 
-/// Kind profile (`p/kinds/<kind>.toml`).
+/// Kind profile (`kinds/<kind>.toml`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KindProfile {
     pub kind: String,
@@ -86,7 +86,7 @@ pub struct KindProfile {
 }
 
 /// Loaded profiles: declared account order, per-kind tier ladders, and the
-/// kind vocabulary (empty when `kinds.toml` is absent).
+/// kinds of work.
 #[derive(Debug)]
 pub struct Profiles {
     pub order: ProfileOrder,
@@ -94,7 +94,22 @@ pub struct Profiles {
     pub kinds_vocab: Vec<KindEntry>,
 }
 
-/// Load `p/order.toml` from `path`.
+impl Profiles {
+    /// What there is before anybody has said who does what: the built-in kinds of work, and
+    /// nobody who does them.
+    pub fn undeclared() -> Result<Self> {
+        Ok(Self {
+            order: ProfileOrder {
+                status: default_declared_unmeasured(),
+                account_order: Vec::new(),
+            },
+            kinds: BTreeMap::new(),
+            kinds_vocab: built_in_kinds()?,
+        })
+    }
+}
+
+/// Load an `order.toml`.
 pub fn load_order(path: &Path) -> Result<ProfileOrder> {
     order_file(path, false)
 }
@@ -112,15 +127,15 @@ fn order_file(path: &Path, strict: bool) -> Result<ProfileOrder> {
 
 fn validate_order(order: &ProfileOrder) -> Result<()> {
     if order.account_order.is_empty() {
-        bail!("p/order.toml: account_order is empty");
+        bail!("order.toml: account_order is empty");
     }
     let mut seen = HashSet::new();
     for account in &order.account_order {
         if account.trim().is_empty() {
-            bail!("p/order.toml: account_order holds an empty name");
+            bail!("order.toml: account_order holds an empty name");
         }
         if !seen.insert(account.as_str()) {
-            bail!("p/order.toml: duplicate account {account:?} in account_order");
+            bail!("order.toml: duplicate account {account:?} in account_order");
         }
     }
     Ok(())
@@ -158,39 +173,21 @@ fn kind_files(dir: &Path, strict: bool) -> Result<BTreeMap<String, KindProfile>>
     Ok(out)
 }
 
-/// Load `order.toml`, `kinds/`, and `kinds.toml` from `dir` (the vocabulary
-/// is optional: absent `kinds.toml` means an empty `kinds_vocab`), then run
-/// the self-contained profile validation.
+/// Load `order.toml`, `kinds/` and `kinds.toml` from `dir`, then run the
+/// self-contained profile validation. A folder with no `kinds.toml` goes by the
+/// built-in kinds of work.
 pub fn load_profiles(dir: &Path) -> Result<Profiles> {
-    profiles_in(dir, false, false)
+    profiles_in(dir, false)
 }
 
 /// As [`load_profiles`], refusing every unknown field: the check of the files'
 /// owner.
 pub fn load_profiles_strict(dir: &Path) -> Result<Profiles> {
-    profiles_in(dir, true, false)
+    profiles_in(dir, true)
 }
 
-/// As [`load_profiles_strict`], requiring `kinds.toml` to be present and reading it once.
-#[doc(hidden)]
-pub fn load_profiles_strict_with_vocab(dir: &Path) -> Result<Profiles> {
-    profiles_in(dir, true, true)
-}
-
-fn profiles_in(dir: &Path, strict: bool, require_vocab: bool) -> Result<Profiles> {
-    let kinds_vocab_path = dir.join("kinds.toml");
-    let kinds_vocab = if require_vocab {
-        kinds_vocab(&kinds_vocab_path, strict)?
-    } else {
-        match std::fs::symlink_metadata(&kinds_vocab_path) {
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-            Ok(_) => kinds_vocab(&kinds_vocab_path, strict)?,
-            Err(e) => {
-                return Err(anyhow::Error::new(e)
-                    .context(format!("cannot read {}", kinds_vocab_path.display())));
-            }
-        }
-    };
+fn profiles_in(dir: &Path, strict: bool) -> Result<Profiles> {
+    let kinds_vocab = kinds_of(dir, strict)?;
     let order = order_file(&dir.join("order.toml"), strict)?;
     let kinds = kind_files(&dir.join("kinds"), strict)?;
     let profiles = Profiles {
@@ -212,34 +209,34 @@ pub(crate) fn is_day(text: &str) -> bool {
 
 /// Validate only the self-contained profile rules: the account order names
 /// accounts, every profile `kind` is
-/// declared in the vocabulary (when non-empty), no kind has empty `tiers`,
+/// declared in the vocabulary, no kind has empty `tiers`,
 /// tier ids are unique within a kind, and `default_tier` names a tier.
 pub fn validate_profiles(p: &Profiles) -> Result<()> {
     validate_order(&p.order)?;
     let vocab_ids: HashSet<&str> = p.kinds_vocab.iter().map(|k| k.id.as_str()).collect();
     for kp in p.kinds.values() {
         if kp.as_of.as_deref().is_some_and(|day| !is_day(day)) {
-            bail!("p/kinds/{}.toml: as_of is not a day, YYYY-MM-DD", kp.kind);
+            bail!("kinds/{}.toml: as_of is not a day, YYYY-MM-DD", kp.kind);
         }
-        if !vocab_ids.is_empty() && !vocab_ids.contains(kp.kind.as_str()) {
+        if !vocab_ids.contains(kp.kind.as_str()) {
             bail!(
-                "p/kinds/{}.toml: kind {:?} is not declared in p/kinds.toml",
+                "kinds/{}.toml: {:?} is not among the kinds of work",
                 kp.kind,
                 kp.kind
             );
         }
         if kp.tiers.is_empty() {
-            bail!("p/kinds/{}.toml: no tiers declared", kp.kind);
+            bail!("kinds/{}.toml: no tiers declared", kp.kind);
         }
         let mut tier_ids = HashSet::new();
         for tier in &kp.tiers {
             if !tier_ids.insert(tier.id.as_str()) {
-                bail!("p/kinds/{}.toml: duplicate tier {:?}", kp.kind, tier.id);
+                bail!("kinds/{}.toml: duplicate tier {:?}", kp.kind, tier.id);
             }
         }
         if !tier_ids.contains(kp.default_tier.as_str()) {
             bail!(
-                "p/kinds/{}.toml: default_tier {:?} not found in tiers",
+                "kinds/{}.toml: default_tier {:?} not found in tiers",
                 kp.kind,
                 kp.default_tier
             );

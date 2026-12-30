@@ -63,6 +63,13 @@ fn loads_example_sheet_and_computes_sha256_revision() {
 }
 
 #[test]
+fn the_built_in_sheets_are_those_of_the_repository() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/prompt");
+    let files = load_sheets_strict(&dir, &vocab()).unwrap();
+    assert_eq!(caip::built_in_sheets().unwrap(), files);
+}
+
+#[test]
 fn missing_directory_means_no_sheets() {
     let dir = tempfile::tempdir().expect("tempdir");
     let missing = dir.path().join("prompt");

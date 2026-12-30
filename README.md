@@ -6,11 +6,21 @@ declared account order.
 
 ## Data layout
 
+The same for everybody, and built in (`built_in_kinds`, `built_in_sheets`):
+
 ```
-data/order.toml              declared account order
-data/kinds.toml              the kind vocabulary (one [[kind]] table per kind)
-data/kinds/<kind>.toml       per-kind tier ladder and candidate settings
-data/prompt/<reader>.toml per-reader prompt sheets (optional directory)
+data/kinds.toml              the kinds of work (one [[kind]] table for each)
+data/prompt/<reader>.toml    how a model wants to be asked
+```
+
+Who does what is said by whoever has the accounts, in a folder of profiles (`load_profiles`;
+examples stand in [`cai`](https://git.corbet.ch/corbet-ai/cai), below `examples/profiles`):
+
+```
+order.toml                   declared account order
+kinds/<kind>.toml            per-kind tier ladder and candidate settings
+kinds.toml                   the kinds of work, where the built-in ones are not enough
+prompt/<reader>.toml         prompt sheets, instead of the built-in ones
 ```
 
 `caip check` owns these files and refuses every field it does not know. The
@@ -50,12 +60,12 @@ and a cost nobody reported is unknown, never zero.
 
 ## Command
 
-Read-only; nothing is compiled in, the data comes from the directory named.
+Read-only. `DIR` is a folder of profiles.
 
 ```sh
-caip check --profiles data
-caip kinds --profiles data [--shape act] [--json]
-caip order --profiles data [--json]
+caip check --profiles DIR
+caip kinds --profiles DIR [--shape act] [--json]
+caip order --profiles DIR [--json]
 ```
 
 Exit status `0`; `1` when the data or a value given is invalid (an unknown shape

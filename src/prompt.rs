@@ -6,7 +6,7 @@
 //! `caip check` and lenient for other readers.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
@@ -138,6 +138,52 @@ fn is_https_url(s: &str) -> bool {
     !host.is_empty()
 }
 
+/// The sheets of this repository (`data/prompt/*.toml`), compiled in: reader and text.
+const BUILT_IN: &[(&str, &str)] = &[
+    (
+        "claude-haiku-5-5",
+        include_str!("../data/prompt/claude-haiku-5-5.toml"),
+    ),
+    (
+        "claude-opus-5-6",
+        include_str!("../data/prompt/claude-opus-5-6.toml"),
+    ),
+    (
+        "claude-sonnet-5-6",
+        include_str!("../data/prompt/claude-sonnet-5-6.toml"),
+    ),
+    (
+        "gemini-4-hydrogen-medium",
+        include_str!("../data/prompt/gemini-4-hydrogen-medium.toml"),
+    ),
+    (
+        "gemini-4-neon-low",
+        include_str!("../data/prompt/gemini-4-neon-low.toml"),
+    ),
+    (
+        "gemini-4-neon-medium",
+        include_str!("../data/prompt/gemini-4-neon-medium.toml"),
+    ),
+    (
+        "gemini-nano-banana-3",
+        include_str!("../data/prompt/gemini-nano-banana-3.toml"),
+    ),
+];
+
+/// The sheets of this repository, for a program that brings them along. They speak of the
+/// built-in kinds of work. A folder with kinds of its own may know fewer of them, and that makes
+/// no sheet wrong: nobody asks for the others there.
+pub fn built_in_sheets() -> Result<BTreeMap<String, PromptSheet>> {
+    let mut out = BTreeMap::new();
+    for (reader, text) in BUILT_IN {
+        let file = PathBuf::from(format!("the built-in prompt/{reader}.toml"));
+        let sheet = read_sheet(&file, text.as_bytes(), false)?;
+        out.insert(sheet.reader.clone(), sheet);
+    }
+    validate(&out, &crate::kinds::built_in_kinds()?)?;
+    Ok(out)
+}
+
 /// Load and validate all `.toml` prompt sheets in `dir` (lenient on unknown
 /// non-binding fields). A missing directory means no sheets and is allowed.
 pub fn load_sheets(dir: &Path, kinds_vocab: &[KindEntry]) -> Result<BTreeMap<String, PromptSheet>> {
@@ -172,35 +218,39 @@ fn load_sheets_in(
         }
         let bytes =
             std::fs::read(&path).with_context(|| format!("cannot read {}", path.display()))?;
-        let revision = sha256_hex(&bytes);
-        let text = String::from_utf8(bytes)
-            .with_context(|| format!("cannot decode {} as UTF-8", path.display()))?;
-        let file: SheetFile = crate::read::parse(&text)
-            .with_context(|| format!("parse {}", path.display()))?
-            .accept(&path, strict)
-            .map_err(anyhow::Error::msg)?;
-        if path.file_stem().and_then(|s| s.to_str()) != Some(file.reader.as_str()) {
-            bail!(
-                "{}: declares reader {:?}, so its name must be {}.toml",
-                path.display(),
-                file.reader,
-                file.reader
-            );
-        }
-        let sheet = PromptSheet {
-            reader: file.reader,
-            read: file.read,
-            revision,
-            kinds: file.kinds,
-            answers: file.answers,
-            rules: file.rules,
-            limits: file.limits,
-            cannot: file.cannot,
-        };
+        let sheet = read_sheet(&path, &bytes, strict)?;
         out.insert(sheet.reader.clone(), sheet);
     }
     validate(&out, kinds_vocab)?;
     Ok(out)
+}
+
+/// One sheet. `path` is what a complaint calls it, and ends in the reader's name.
+fn read_sheet(path: &Path, bytes: &[u8], strict: bool) -> Result<PromptSheet> {
+    let text = std::str::from_utf8(bytes)
+        .with_context(|| format!("cannot decode {} as UTF-8", path.display()))?;
+    let file: SheetFile = crate::read::parse(text)
+        .with_context(|| format!("parse {}", path.display()))?
+        .accept(path, strict)
+        .map_err(anyhow::Error::msg)?;
+    if path.file_stem().and_then(|s| s.to_str()) != Some(file.reader.as_str()) {
+        bail!(
+            "{}: declares reader {:?}, so its name must be {}.toml",
+            path.display(),
+            file.reader,
+            file.reader
+        );
+    }
+    Ok(PromptSheet {
+        reader: file.reader,
+        read: file.read,
+        revision: sha256_hex(bytes),
+        kinds: file.kinds,
+        answers: file.answers,
+        rules: file.rules,
+        limits: file.limits,
+        cannot: file.cannot,
+    })
 }
 
 /// Validate a set of prompt sheets against the kind vocabulary.

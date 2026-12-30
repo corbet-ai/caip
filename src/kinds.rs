@@ -39,17 +39,44 @@ struct KindsFile {
     kind: Vec<KindEntry>,
 }
 
-/// Load and validate `p/kinds.toml`.
+/// The kinds of work of this repository (`data/kinds.toml`), compiled in.
+pub fn built_in_kinds() -> Result<Vec<KindEntry>> {
+    let file = Path::new("the built-in kinds.toml");
+    read_kinds(file, include_str!("../data/kinds.toml"), false)
+}
+
+/// Load and validate a `kinds.toml`.
 pub fn load_kinds_vocab(path: &Path) -> Result<Vec<KindEntry>> {
     kinds_vocab(path, false)
 }
 
-pub(crate) fn kinds_vocab(path: &Path, strict: bool) -> Result<Vec<KindEntry>> {
+/// The kinds of work a folder of profiles goes by: those of its `kinds.toml`, or else the
+/// built-in ones.
+pub fn load_kinds(profiles: &Path) -> Result<Vec<KindEntry>> {
+    kinds_of(profiles, false)
+}
+
+pub(crate) fn kinds_of(profiles: &Path, strict: bool) -> Result<Vec<KindEntry>> {
+    let path = profiles.join("kinds.toml");
+    // A link that leads nowhere is a mistake; it does not count as having no file.
+    match std::fs::symlink_metadata(&path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => built_in_kinds(),
+        Err(e) => Err(e).with_context(|| format!("cannot read {}", path.display())),
+        Ok(_) => kinds_vocab(&path, strict),
+    }
+}
+
+fn kinds_vocab(path: &Path, strict: bool) -> Result<Vec<KindEntry>> {
     let text =
         std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
-    let parsed: KindsFile = crate::read::parse(&text)
-        .with_context(|| format!("parse {}", path.display()))?
-        .accept(path, strict)
+    read_kinds(path, &text, strict)
+}
+
+/// `file` is what a complaint calls it.
+fn read_kinds(file: &Path, text: &str, strict: bool) -> Result<Vec<KindEntry>> {
+    let parsed: KindsFile = crate::read::parse(text)
+        .with_context(|| format!("parse {}", file.display()))?
+        .accept(file, strict)
         .map_err(anyhow::Error::msg)?;
     validate_kinds_vocab(&parsed.kind)?;
     Ok(parsed.kind)

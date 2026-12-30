@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result};
-use caip::{filter_kinds_by_shape, load_kinds_vocab, load_order};
+use caip::{filter_kinds_by_shape, load_kinds, load_order};
 use clap::{Args, Parser, Subcommand};
 
 /// The model-work kinds, their tier ladders and the declared account order.
@@ -19,19 +19,19 @@ struct Cli {
 
 #[derive(Args)]
 struct Dir {
-    /// Directory with order.toml, kinds.toml and kinds/<kind>.toml
+    /// Folder with order.toml, kinds/<kind>.toml and, for kinds of work of its own, kinds.toml
     #[arg(long, value_name = "DIR")]
     profiles: PathBuf,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    /// Validate order.toml, kinds.toml and every kind profile
+    /// Validate the folder: the account order, every kind profile, the prompt sheets
     Check {
         #[command(flatten)]
         dir: Dir,
     },
-    /// List the kind vocabulary
+    /// List the kinds of work the folder goes by
     Kinds {
         #[command(flatten)]
         dir: Dir,
@@ -51,8 +51,7 @@ enum Command {
 }
 
 fn check(dir: &Path) -> Result<String> {
-    // `load_profiles` allows a directory without a vocabulary; a check does not.
-    let profiles = caip::profile::load_profiles_strict_with_vocab(dir)?;
+    let profiles = caip::load_profiles_strict(dir)?;
     // A missing prompt directory means no sheets and is valid.
     let sheets = caip::prompt::load_sheets_strict(&dir.join("prompt"), &profiles.kinds_vocab)?;
     Ok(format!(
@@ -91,7 +90,7 @@ fn run(command: Command) -> Result<String> {
     Ok(match command {
         Command::Check { dir } => check(&dir.profiles)?,
         Command::Kinds { dir, shape, json } => {
-            let all = load_kinds_vocab(&dir.profiles.join("kinds.toml"))?;
+            let all = load_kinds(&dir.profiles)?;
             let kinds = filter_kinds_by_shape(&all, shape.as_deref())?;
             if json {
                 serde_json::to_string(&kinds).context("encode kinds")?

@@ -32,6 +32,16 @@ fn repo_kinds_vocab_validates() {
 }
 
 #[test]
+fn the_built_in_kinds_are_those_of_the_repository() {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/kinds.toml");
+    let built_in = caip::built_in_kinds().unwrap();
+    assert_eq!(built_in, load_kinds_vocab(&file).unwrap());
+    let undeclared = caip::Profiles::undeclared().unwrap();
+    assert_eq!(undeclared.kinds_vocab, built_in);
+    assert!(undeclared.kinds.is_empty() && undeclared.order.account_order.is_empty());
+}
+
+#[test]
 fn filter_kinds_by_shape_selects_and_rejects() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let vocab = load_kinds_vocab(&root.join("data/kinds.toml")).unwrap();
