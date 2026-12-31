@@ -153,6 +153,10 @@ const BUILT_IN: &[(&str, &str)] = &[
         include_str!("../data/prompt/claude-sonnet-5-6.toml"),
     ),
     (
+        "gemini-3.8-flash-tts",
+        include_str!("../data/prompt/gemini-3.8-flash-tts.toml"),
+    ),
+    (
         "gemini-4-hydrogen-medium",
         include_str!("../data/prompt/gemini-4-hydrogen-medium.toml"),
     ),

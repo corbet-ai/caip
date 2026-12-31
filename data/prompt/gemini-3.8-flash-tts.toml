@@ -1,0 +1,48 @@
+schema = 1
+reader = "gemini-3.8-flash-tts"
+read = "2026-12-31"
+kinds = ["text-to-speech"]
+answers = [
+    { model = "gemini-3.8-flash-tts", access = "caig-order" },
+    { model = "gemini-3.8-flash-lite-tts", access = "caig-order" },
+]
+# The length follows from the text and the voice.
+cannot = ["seconds", "seed"]
+
+# The brief is the text, so its length is that of the sound. The maker's limit is 16384 tokens at 25 a second, which is
+# eleven minutes. Tried on 2026-12-31: a tale of 7410 letters was spoken word for word in 7:37; a list of 14000 letters
+# came back after 12:20 as complete, with a third of its sentences missing. A slow voice needs a second for 12 letters.
+[limits]
+prompt_chars = 8000
+inputs = 0
+media_types = ["audio/wav", "audio/flac", "audio/mpeg", "audio/ogg"]
+
+[[rules]]
+id = "only-the-text"
+text = "Give the brief nothing but the words to be heard: every word in it is spoken, a stage direction as well."
+source = "https://aistudio.google.com/docs/speech-generation#controllable"
+
+[[rules]]
+id = "manner-apart"
+text = "Say how it should sound in `want.manner`, in a few words such as `casual, friendly`; most texts need none."
+source = "https://aistudio.google.com/docs/speech-generation#recommended-workflow"
+
+[[rules]]
+id = "voice-not-description"
+text = "Choose who speaks by a name from `caig voices`; age, gender or accent described in the manner make the voice wander."
+source = "https://aistudio.google.com/docs/speech-generation#consistency-and-what-to-avoid"
+
+[[rules]]
+id = "pauses-and-sighs-in-the-text"
+text = "Put a pause or a sound of the voice into the text where it belongs, in angle brackets: `<short pause>`, `<long pause>`, `<laugh>`, `<sigh>`."
+source = "https://aistudio.google.com/docs/speech-generation#style-vs-inline-tags"
+
+[[rules]]
+id = "two-people-by-turns"
+text = "For a talk give two people a voice each in `want.speakers` and begin every turn of the text with the speaker's name and a colon."
+source = "https://aistudio.google.com/docs/speech-generation#multi-speaker"
+
+[[rules]]
+id = "write-as-it-is-spoken"
+text = "Write whole sentences the way people speak, and name the language in `want.language` when a text is short or mostly numbers."
+source = "https://aistudio.google.com/docs/speech-generation#recommended-workflow"

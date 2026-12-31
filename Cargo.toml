@@ -1,6 +1,6 @@
 [package]
 name = "caip"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 description = "Profiles for cai: model-work kind vocabulary, tier ladders, and proven settings"
 license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
@@ -13,8 +13,8 @@ report = ["dep:caiu"]
 
 [dependencies]
 anyhow = "1.0.105"
-caiu = { version = "0.5.1", git = "https://git.corbet.ch/corbet-ai/caiu.git", rev = "13ba36f28fa41b156de0ec5441cc6e6d297cc81b", optional = true }
-caiv = { version = "0.4.0", git = "https://git.corbet.ch/corbet-ai/caiv.git", rev = "6dea56c639c829d1f2646bc8c4694023df0e695b", default-features = false }
+caiu = { version = "0.5.1", git = "https://git.corbet.ch/corbet-ai/caiu.git", rev = "3feca6707834566532588d6be145d86cf58fae11", optional = true }
+caiv = { version = "0.4.1", git = "https://git.corbet.ch/corbet-ai/caiv.git", rev = "ae9e1229e55b7628eec50e8783f35fa8c9c2f483", default-features = false }
 clap = { version = "4.6.10", features = ["derive"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
