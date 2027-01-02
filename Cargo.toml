@@ -13,8 +13,8 @@ report = ["dep:caiu"]
 
 [dependencies]
 anyhow = "1.0.105"
-caiu = { version = "0.5.1", git = "https://git.corbet.ch/corbet-ai/caiu.git", rev = "3feca6707834566532588d6be145d86cf58fae11", optional = true }
-caiv = { version = "0.4.1", git = "https://git.corbet.ch/corbet-ai/caiv.git", rev = "ae9e1229e55b7628eec50e8783f35fa8c9c2f483", default-features = false }
+caiu = { version = "0.5.2", git = "https://git.corbet.ch/corbet-ai/caiu.git", rev = "510f584403753ddbc6f047ec327f17faa0768f45", optional = true }
+caiv = { version = "0.4.1", git = "https://git.corbet.ch/corbet-ai/caiv.git", rev = "3c23ad3758e6a130165f15649269c21bd6ba4cb8", default-features = false }
 clap = { version = "4.6.10", features = ["derive"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
@@ -24,5 +24,5 @@ toml = "1.2.3"
 [dev-dependencies]
 # The tests see the library with its `report` module.
 caip = { path = ".", features = ["report"] }
-caie = { version = "0.3.0", git = "https://git.corbet.ch/corbet-ai/caie.git", rev = "6af6be561992a745b1e8344b3d5c8f1a57b21e1f", default-features = false }
+caie = { version = "0.3.1", git = "https://git.corbet.ch/corbet-ai/caie.git", rev = "1ee35b934629ca15ab47b1ac64609ea8494a36e4", default-features = false }
 tempfile = "3.27.0"
